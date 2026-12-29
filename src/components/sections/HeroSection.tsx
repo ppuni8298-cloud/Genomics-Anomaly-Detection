@@ -166,55 +166,15 @@ export default function HeroSection() {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-
-    const F = 0.5;
-    let restarting = false;
-    let rafId = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const tick = () => {
-      if (!isVideoPaused) {
-        const d = v.duration;
-        const t = v.currentTime;
-        let o = 0;
-        if (d && Number.isFinite(d) && !restarting) {
-          if (t < F) o = t / F;
-          else if (t > d - F) o = Math.max(0, (d - t) / F);
-          else o = 1;
-        }
-        v.style.opacity = String(o);
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const handleEnded = () => {
-      if (isVideoPaused) return;
-      v.style.opacity = '0';
-      restarting = true;
-      setTimeout(() => {
-        v.currentTime = 0;
-        const p = v.play();
-        if (p && p.catch) p.catch(() => {});
-        restarting = false;
-      }, 100);
-    };
-
-    v.addEventListener('ended', handleEnded);
-
-    if (!reducedMotion && !isVideoPaused) {
+    if (reducedMotion) {
+      setIsVideoPaused(true);
+      v.pause();
+    } else {
       const p = v.play();
       if (p && p.catch) p.catch(() => {});
-    } else if (reducedMotion) {
-      setIsVideoPaused(true);
-      v.style.opacity = '0.5';
     }
-
-    rafId = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(rafId);
-      v.removeEventListener('ended', handleEnded);
-    };
-  }, [isVideoPaused]);
+  }, []);
 
   const toggleVideo = () => {
     const v = videoRef.current;
@@ -242,10 +202,11 @@ export default function HeroSection() {
         <video
           ref={videoRef}
           muted
+          loop
           playsInline
-          preload="auto"
+          preload="metadata"
           src={VIDEO_SRC}
-          className="w-full h-full object-cover opacity-0 scale-[1.02]"
+          className="w-full h-full object-cover opacity-90"
         />
         {/* Clean white-to-transparent-to-white editorial gradient */}
         <div

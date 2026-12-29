@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Activity, Cpu, Radar, Sparkles, Zap } from 'lucide-react';
 
@@ -27,17 +27,8 @@ const BASE_WINDOWS: WindowPoint[] = [
 
 export default function GenomicPulseSection() {
   const [windows, setWindows] = useState<WindowPoint[]>(BASE_WINDOWS);
-  const [scanIndex, setScanIndex] = useState(0);
+  const [scanIndex, setScanIndex] = useState(3);
   const [hovered, setHovered] = useState<WindowPoint | null>(null);
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-    const id = setInterval(() => {
-      setScanIndex((prev) => (prev + 1) % windows.length);
-    }, 900);
-    return () => clearInterval(id);
-  }, [windows.length]);
 
   const injectOutlier = () => {
     const idx = Math.floor(Math.random() * windows.length);
