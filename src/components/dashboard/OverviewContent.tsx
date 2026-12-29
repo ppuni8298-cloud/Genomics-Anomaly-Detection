@@ -18,6 +18,7 @@ import {
 import StatCard from './StatCard';
 import GenomicCharts from './GenomicCharts';
 import AnalysisTable from './AnalysisTable';
+import { useLanguage } from '@/context/LanguageContext';
 import {
   Database,
   Activity,
@@ -49,10 +50,13 @@ interface OverviewContentProps {
     id: string;
     name: string;
     email: string;
+    role?: string;
   };
 }
 
 export default function OverviewContent({ user }: OverviewContentProps) {
+  const { t } = useLanguage();
+  const isAdmin = user.role === 'admin';
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [analyses, setAnalyses] = useState<AnalysisRecord[]>([]);
   const [nucleotides, setNucleotides] = useState<NucleotideComposition | null>(null);
@@ -111,8 +115,18 @@ export default function OverviewContent({ user }: OverviewContentProps) {
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-[#28D7FF] to-[#8B5CF6] hover:opacity-95 shadow-[0_0_25px_rgba(40,215,255,0.35)] transition-all cursor-pointer shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>New Analysis</span>
+              <span>{t('side.newAnalysis', 'New Analysis')}</span>
             </Link>
+
+            {isAdmin && (
+              <Link
+                href="/dashboard/admin"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-semibold text-xs text-[#C084FC] bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 hover:bg-[#8B5CF6]/25 transition-all cursor-pointer shrink-0"
+              >
+                <span>{t('side.admin', 'Admin Console')}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
 
             {/* Demo Data Toggle */}
             <button
@@ -130,6 +144,15 @@ export default function OverviewContent({ user }: OverviewContentProps) {
             </button>
           </div>
         </div>
+
+          <div className="mt-4 pt-3 border-t border-white/10 text-xs font-mono text-[#A7B1C8] flex flex-wrap items-center justify-between gap-2">
+            <span>{isAdmin ? t('dash.adminMode', 'Administrator Mode · Full Platform & Governance Access') : t('dash.researcherMode', 'Researcher Workspace · Genomic Analysis & AI Labs')}</span>
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard/ai-lab" className="text-[#28D7FF] hover:underline">{t('side.aiLab', 'AI Model Lab')}</Link>
+              <Link href="/dashboard/copilot" className="text-[#28D7FF] hover:underline">{t('side.copilot', 'AI Copilot')}</Link>
+              <Link href="/dashboard/experiments" className="text-[#28D7FF] hover:underline">{t('side.experiments', 'Experiments & Audit')}</Link>
+            </div>
+          </div>
 
         {enableDemoMode && (
           <div className="mt-4 pt-3 border-t border-amber-500/20 text-xs text-amber-300/90 font-mono flex items-center gap-2">

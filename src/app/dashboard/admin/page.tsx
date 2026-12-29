@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Shield, Users, FlaskConical, Bookmark, Activity, AlertTriangle } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface AdminUser {
   id: string;
@@ -22,6 +23,7 @@ interface AdminLog {
 }
 
 export default function AdminPage() {
+  const { t } = useLanguage();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [logs, setLogs] = useState<AdminLog[]>([]);
   const [totals, setTotals] = useState<{ users: number; experiments: number; bookmarks: number; auditEvents: number } | null>(null);
@@ -72,10 +74,10 @@ export default function AdminPage() {
       <div className="glass-panel rounded-2xl p-8 max-w-xl border border-amber-500/30 space-y-3">
         <div className="flex items-center gap-2.5 text-amber-400">
           <AlertTriangle className="w-5 h-5" />
-          <h1 className="text-lg font-bold">403 · Administrator Access Required</h1>
+          <h1 className="text-lg font-bold">{t('admin.forbiddenTitle', '403 · Administrator Access Required')}</h1>
         </div>
         <p className="text-sm text-[#A7B1C8]">
-          Your current session has standard <strong>Researcher</strong> privileges. Sign in via <strong>Demo Admin</strong> on the home or login page to access organization-wide user &amp; audit administration.
+          {t('admin.forbiddenDesc', 'Your current session has standard Researcher privileges. Sign in via Demo Admin to access organization-wide administration.')}
         </p>
       </div>
     );
@@ -86,23 +88,23 @@ export default function AdminPage() {
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-[#C084FC] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 mb-2">
           <Shield className="w-3.5 h-3.5" />
-          <span>Enterprise Governance · RBAC</span>
+          <span>{t('admin.badge', 'Enterprise Governance · RBAC')}</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Enterprise Admin Console
+          {t('admin.title', 'Enterprise Admin Console')}
         </h1>
         <p className="text-sm text-[#A7B1C8] mt-1">
-          Manage researcher accounts, role-based access control, and platform-wide audit telemetry.
+          {t('admin.subtitle', 'Manage researcher accounts, role-based access control, and platform-wide audit telemetry.')}
         </p>
       </div>
 
       {totals && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: 'Total Accounts', value: totals.users, icon: Users },
-            { label: 'Experiments', value: totals.experiments, icon: FlaskConical },
-            { label: 'Bookmarks', value: totals.bookmarks, icon: Bookmark },
-            { label: 'Recent Events', value: totals.auditEvents, icon: Activity },
+            { label: t('admin.totalAccounts', 'Total Accounts'), value: totals.users, icon: Users },
+            { label: t('admin.experiments', 'Experiments'), value: totals.experiments, icon: FlaskConical },
+            { label: t('admin.bookmarks', 'Bookmarks'), value: totals.bookmarks, icon: Bookmark },
+            { label: t('admin.recentEvents', 'Recent Events'), value: totals.auditEvents, icon: Activity },
           ].map((stat) => {
             const Icon = stat.icon;
             return (
@@ -120,7 +122,7 @@ export default function AdminPage() {
 
       {/* User Role Management */}
       <div className="glass-panel rounded-2xl p-6 space-y-4">
-        <h2 className="text-base font-bold text-white">Registered Accounts &amp; Roles</h2>
+        <h2 className="text-base font-bold text-white">{t('admin.registeredUsers', 'Registered Accounts & Roles')}</h2>
         <div className="space-y-2.5">
           {users.map((u) => (
             <div
@@ -141,7 +143,7 @@ export default function AdminPage() {
                   </span>
                 </div>
                 <span className="text-xs font-mono text-[#A7B1C8]">
-                  {u.email} · {u._count.experiments} experiments · {u._count.bookmarks} bookmarks
+                  {u.email} · {u._count.experiments} {t('admin.experiments', 'Experiments')} · {u._count.bookmarks} {t('admin.bookmarks', 'Bookmarks')}
                 </span>
               </div>
 
@@ -150,7 +152,9 @@ export default function AdminPage() {
                 onClick={() => toggleRole(u)}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-white hover:bg-white/20 border border-white/15 cursor-pointer"
               >
-                Switch to {u.role === 'admin' ? 'Researcher' : 'Admin'}
+                {u.role === 'admin'
+                  ? t('admin.switchToResearcher', 'Switch to Researcher')
+                  : t('admin.switchToAdmin', 'Switch to Admin')}
               </button>
             </div>
           ))}
@@ -159,7 +163,7 @@ export default function AdminPage() {
 
       {/* Global Audit Feed */}
       <div className="glass-panel rounded-2xl p-6 space-y-3">
-        <h2 className="text-base font-bold text-white">Platform Audit Stream</h2>
+        <h2 className="text-base font-bold text-white">{t('admin.auditStream', 'Platform Audit Stream')}</h2>
         <div className="space-y-2 max-h-72 overflow-y-auto">
           {logs.map((log) => (
             <div

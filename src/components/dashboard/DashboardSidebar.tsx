@@ -136,8 +136,15 @@ export default function DashboardSidebar({ user, isOpen = false, onClose }: Side
 
       {/* Navigation Links */}
       <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
-        <div className="px-3 pb-2 text-[10px] font-mono uppercase tracking-wider text-[#A7B1C8]/60 font-semibold">
-          Platform Navigation
+        <div className="px-3 pb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#A7B1C8]/60 font-semibold">
+          <span>{isAdmin ? t('side.adminGroup', 'Admin Governance') : t('side.userGroup', 'Research Workspace')}</span>
+          <span
+            className={`px-1.5 py-0.5 rounded text-[9px] ${
+              isAdmin ? 'bg-[#8B5CF6]/20 text-[#C084FC]' : 'bg-[#28D7FF]/15 text-[#28D7FF]'
+            }`}
+          >
+            {isAdmin ? 'ADMIN' : 'USER'}
+          </span>
         </div>
 
         {NAV_ITEMS.map((item) => {
