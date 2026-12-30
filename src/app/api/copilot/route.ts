@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       const res = await fetch(`${BACKEND_URL}/api/dashboard/stats`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
-        signal: AbortSignal.timeout(1800),
+        signal: AbortSignal.timeout(10000),
       });
       if (res.ok) {
         backendStats = await res.json();
