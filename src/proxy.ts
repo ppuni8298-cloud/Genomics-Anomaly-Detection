@@ -5,7 +5,7 @@ const SESSION_COOKIE_NAME = 'genome_session_token';
 const secretKey = process.env.AUTH_SECRET || 'genome_ai_secret_key_session_auth_phase2_super_secure_32b_token';
 const encodedSecret = new TextEncoder().encode(secretKey);
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
 
