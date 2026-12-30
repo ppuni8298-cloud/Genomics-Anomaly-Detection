@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   Activity,
@@ -63,8 +64,10 @@ const SAMPLE_PRESETS = [
 ];
 
 export default function HeroSection() {
+  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isVideoPaused, setIsVideoPaused] = useState(false);
+  const [launchingWorkspace, setLaunchingWorkspace] = useState(false);
   const [sequenceInput, setSequenceInput] = useState(SAMPLE_PRESETS[0].seq);
   const [activePreset, setActivePreset] = useState(SAMPLE_PRESETS[0].id);
   const [copiedFasta, setCopiedFasta] = useState(false);
@@ -256,14 +259,42 @@ export default function HeroSection() {
                 <span>Explore GenomeAI</span>
               </a>
 
-              <Link
-                href="/login"
-                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-medium text-zinc-900 bg-white/80 backdrop-blur-md border border-black/10 hover:bg-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.9)]"
+              <button
+                type="button"
+                onClick={() => {
+                  setLaunchingWorkspace(true);
+                  setTimeout(() => router.push('/login'), 420);
+                }}
+                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-medium text-zinc-900 bg-white/80 backdrop-blur-md border border-black/10 hover:bg-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.9)] cursor-pointer"
               >
                 <span>Launch Research Workspace</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </button>
             </div>
+
+            <AnimatePresence>
+              {launchingWorkspace && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[70] bg-white/85 backdrop-blur-xl flex flex-col items-center justify-center gap-4"
+                >
+                  <div className="flex items-center gap-1.5 h-12">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="w-2 rounded-full bg-black"
+                        animate={{ height: ['12px', '42px', '12px'], opacity: [0.35, 1, 0.35] }}
+                        transition={{ duration: 0.75, repeat: Infinity, delay: i * 0.08 }}
+                      />
+                    ))}
+                  </div>
+                  <p className="font-editorial text-2xl text-zinc-950">Initializing GenomeAI Workspace...</p>
+                  <span className="text-xs font-mono text-zinc-500">Connecting PySpark &amp; Molecular Console</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Right Column: Transparent Frosted Glass 3D DNA Helix */}
