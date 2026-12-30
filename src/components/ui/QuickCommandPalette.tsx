@@ -9,6 +9,7 @@ const COMMANDS = [
   { label: 'New Genomic Analysis', href: '/dashboard/new-analysis', role: 'all' },
   { label: 'Analysis History', href: '/dashboard/history', role: 'all' },
   { label: 'Anomaly Explorer', href: '/dashboard/anomalies', role: 'all' },
+  { label: 'Chromosome Explorer', href: '/dashboard/chromosome', role: 'all' },
   { label: 'AI Model Lab (IF / LOF / SVM / DBSCAN)', href: '/dashboard/ai-lab', role: 'all' },
   { label: 'AI Research Copilot', href: '/dashboard/copilot', role: 'all' },
   { label: 'Experiments & Audit Console', href: '/dashboard/experiments', role: 'all' },

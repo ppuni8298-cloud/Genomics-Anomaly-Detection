@@ -2,7 +2,8 @@
 
 import React, { Suspense, useState, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { DnaHelixScene } from './DnaHelixScene';
+import { OrbitControls } from '@react-three/drei';
+import { DnaHelixScene, type NucleotideSelection } from './DnaHelixScene';
 
 function WebGlFallback() {
   return (
@@ -89,6 +90,7 @@ export default function DnaHelixCanvas() {
   const [hasMounted, setHasMounted] = useState(false);
   const [webGlSupported, setWebGlSupported] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [selectedNucleotide, setSelectedNucleotide] = useState<NucleotideSelection | null>(null);
 
   useEffect(() => {
     setHasMounted(true);
@@ -135,14 +137,48 @@ export default function DnaHelixCanvas() {
         className="w-full h-full cursor-grab active:cursor-grabbing"
       >
         <Suspense fallback={null}>
-          <DnaHelixScene reducedMotion={reducedMotion} />
+          <DnaHelixScene
+            reducedMotion={reducedMotion}
+            selectedId={selectedNucleotide?.id ?? null}
+            onSelectNucleotide={setSelectedNucleotide}
+          />
+          <OrbitControls enablePan={false} enableZoom={true} minDistance={3.8} maxDistance={8.2} />
         </Suspense>
       </Canvas>
+
+      {/* Interactive Nucleotide Region Inspector */}
+      {selectedNucleotide && (
+        <div className="absolute top-3 left-3 right-3 sm:right-auto sm:w-72 rounded-2xl bg-[#050816]/88 backdrop-blur-md border border-[#28D7FF]/40 p-3.5 text-xs text-[#F8FAFC] shadow-xl z-20">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#28D7FF]">
+              Strand {selectedNucleotide.strand} · Base Pair {selectedNucleotide.base}–{selectedNucleotide.complement}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedNucleotide(null)}
+              className="text-[#A7B1C8] hover:text-white px-1 cursor-pointer"
+              aria-label="Close nucleotide inspector"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+            <div className="p-1.5 rounded-lg bg-white/5">
+              <span className="text-[#A7B1C8] block text-[9px]">LOCUS</span>
+              <span>{selectedNucleotide.locus}</span>
+            </div>
+            <div className="p-1.5 rounded-lg bg-white/5">
+              <span className="text-[#A7B1C8] block text-[9px]">H-BONDS / MASS</span>
+              <span>{selectedNucleotide.hydrogenBonds} bonds · {selectedNucleotide.molarMass}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating interactive indicator */}
       <div className="absolute bottom-3 right-4 hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono tracking-wide text-[#A7B1C8] bg-[#0B1026]/80 border border-[#28D7FF]/20 backdrop-blur-md pointer-events-none shadow-md">
         <span className="w-1.5 h-1.5 rounded-full bg-[#28D7FF] animate-pulse" />
-        Interactive R3F 3D Viewport
+        Click any base pair · Drag / Scroll to zoom
       </div>
     </div>
   );

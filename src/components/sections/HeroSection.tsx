@@ -38,12 +38,10 @@ const VIDEO_SRC =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_083109_283f3553-e28f-428b-a723-d639c617eb2b.mp4';
 
 const HEADLINE_WORDS: Array<{ text: string; italic?: boolean }> = [
-  { text: 'Genomics' },
-  { text: 'anomaly' },
-  { text: 'detection,' },
-  { text: 'built', italic: true },
-  { text: 'for', italic: true },
-  { text: 'scale.', italic: true },
+  { text: 'Decode' },
+  { text: 'Complexity.', italic: true },
+  { text: 'Discover' },
+  { text: 'Intelligence.', italic: true },
 ];
 
 const SAMPLE_PRESETS = [
@@ -243,28 +241,28 @@ export default function HeroSection() {
               ))}
             </h1>
 
-            {/* High-Contrast Description inside subtle frosted legibility wrap */}
+            {/* High-Contrast Description */}
             <p className="anim-rise anim-rise-d1 font-ui text-base sm:text-lg text-zinc-700 leading-relaxed max-w-xl">
-              Explore genomic sequences at scale. Distributed Apache Spark processing and unsupervised machine learning isolate rare mutations, GC-content spikes, and structural outliers in real time.
+              An intelligent genomics research platform combining advanced machine learning, distributed computing, and scientific visualization.
             </p>
 
             {/* Primary & Secondary Glass Buttons */}
             <div className="anim-rise anim-rise-d2 pt-1 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/signup"
-                className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full font-medium text-white bg-black hover:bg-zinc-800 shadow-[0_14px_30px_-8px_rgba(0,0,0,0.35)]"
-              >
-                <span>Begin Analysis</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
               <a
                 href="#analyzer"
-                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-medium text-zinc-900 bg-white/75 backdrop-blur-xl border border-black/10 hover:bg-white/95 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.9)]"
+                className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full font-medium text-white bg-black hover:bg-zinc-800 shadow-[0_14px_30px_-8px_rgba(0,0,0,0.35)]"
               >
-                <Sparkles className="w-4 h-4 text-zinc-700" />
-                <span>Try Live Analyzer</span>
+                <Sparkles className="w-4 h-4" />
+                <span>Explore GenomeAI</span>
               </a>
+
+              <Link
+                href="/login"
+                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-medium text-zinc-900 bg-white/80 backdrop-blur-md border border-black/10 hover:bg-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.9)]"
+              >
+                <span>Launch Research Workspace</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
 

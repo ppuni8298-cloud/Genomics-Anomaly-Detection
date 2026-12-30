@@ -4,11 +4,34 @@ import React, { useRef, useMemo, useEffect, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
-interface DnaHelixSceneProps {
-  reducedMotion?: boolean;
+export interface NucleotideSelection {
+  id: number;
+  strand: 'A' | 'B';
+  base: 'A' | 'T' | 'G' | 'C';
+  complement: 'A' | 'T' | 'G' | 'C';
+  hydrogenBonds: 2 | 3;
+  locus: string;
+  molarMass: string;
 }
 
-export function DnaHelixScene({ reducedMotion = false }: DnaHelixSceneProps) {
+const BASE_SEQUENCE: Array<{ base: 'A' | 'T' | 'G' | 'C'; comp: 'A' | 'T' | 'G' | 'C'; bonds: 2 | 3; mass: string }> = [
+  { base: 'A', comp: 'T', bonds: 2, mass: '313.2 g/mol' },
+  { base: 'G', comp: 'C', bonds: 3, mass: '329.2 g/mol' },
+  { base: 'T', comp: 'A', bonds: 2, mass: '304.2 g/mol' },
+  { base: 'C', comp: 'G', bonds: 3, mass: '289.2 g/mol' },
+];
+
+interface DnaHelixSceneProps {
+  reducedMotion?: boolean;
+  selectedId?: number | null;
+  onSelectNucleotide?: (info: NucleotideSelection) => void;
+}
+
+export function DnaHelixScene({
+  reducedMotion = false,
+  selectedId = null,
+  onSelectNucleotide,
+}: DnaHelixSceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const particlesRef = useRef<THREE.Points>(null);
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
@@ -124,33 +147,77 @@ export function DnaHelixScene({ reducedMotion = false }: DnaHelixSceneProps) {
 
       {/* Main DNA Double Helix */}
       <group ref={groupRef} scale={[scale, scale, scale]}>
-        {/* Strand A: Electric Blue Spheres */}
-        {strandA.map((node) => (
-          <mesh key={`a-${node.id}`} position={node.position}>
-            <sphereGeometry args={[0.13, 16, 16]} />
-            <meshStandardMaterial
-              color="#28D7FF"
-              emissive="#28D7FF"
-              emissiveIntensity={0.6}
-              roughness={0.2}
-              metalness={0.8}
-            />
-          </mesh>
-        ))}
+        {/* Strand A: Electric Cyan Spheres (Clickable) */}
+        {strandA.map((node) => {
+          const info = BASE_SEQUENCE[node.id % BASE_SEQUENCE.length];
+          const isSelected = selectedId === node.id;
+          return (
+            <mesh
+              key={`a-${node.id}`}
+              position={node.position}
+              scale={isSelected ? 1.45 : 1}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectNucleotide?.({
+                  id: node.id,
+                  strand: 'A',
+                  base: info.base,
+                  complement: info.comp,
+                  hydrogenBonds: info.bonds,
+                  locus: `CHR_01:${(node.id + 1) * 125}-${(node.id + 2) * 125} bp`,
+                  molarMass: info.mass,
+                });
+              }}
+              onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+              onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+            >
+              <sphereGeometry args={[0.13, 16, 16]} />
+              <meshStandardMaterial
+                color={isSelected ? '#F59E0B' : '#28D7FF'}
+                emissive={isSelected ? '#F59E0B' : '#28D7FF'}
+                emissiveIntensity={isSelected ? 1.1 : 0.6}
+                roughness={0.2}
+                metalness={0.8}
+              />
+            </mesh>
+          );
+        })}
 
-        {/* Strand B: Neon Violet Spheres */}
-        {strandB.map((node) => (
-          <mesh key={`b-${node.id}`} position={node.position}>
-            <sphereGeometry args={[0.13, 16, 16]} />
-            <meshStandardMaterial
-              color="#8B5CF6"
-              emissive="#8B5CF6"
-              emissiveIntensity={0.65}
-              roughness={0.2}
-              metalness={0.8}
-            />
-          </mesh>
-        ))}
+        {/* Strand B: Violet Spheres (Clickable) */}
+        {strandB.map((node) => {
+          const info = BASE_SEQUENCE[node.id % BASE_SEQUENCE.length];
+          const isSelected = selectedId === node.id;
+          return (
+            <mesh
+              key={`b-${node.id}`}
+              position={node.position}
+              scale={isSelected ? 1.45 : 1}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectNucleotide?.({
+                  id: node.id,
+                  strand: 'B',
+                  base: info.comp,
+                  complement: info.base,
+                  hydrogenBonds: info.bonds,
+                  locus: `CHR_01:${(node.id + 1) * 125}-${(node.id + 2) * 125} bp`,
+                  molarMass: info.mass,
+                });
+              }}
+              onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+              onPointerOut={() => { document.body.style.cursor = 'auto'; }}
+            >
+              <sphereGeometry args={[0.13, 16, 16]} />
+              <meshStandardMaterial
+                color={isSelected ? '#F59E0B' : '#8B5CF6'}
+                emissive={isSelected ? '#F59E0B' : '#8B5CF6'}
+                emissiveIntensity={isSelected ? 1.1 : 0.65}
+                roughness={0.2}
+                metalness={0.8}
+              />
+            </mesh>
+          );
+        })}
 
         {/* Connecting Nucleotide Rungs (Base Pairs) */}
         {rungs.map((rung) => (

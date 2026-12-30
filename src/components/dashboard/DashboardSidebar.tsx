@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -20,6 +20,9 @@ import {
   Bot,
   FlaskConical,
   Shield,
+  Compass,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -55,6 +58,11 @@ const NAV_ITEMS = [
     name: 'Anomaly Explorer',
     href: '/dashboard/anomalies',
     icon: ShieldAlert,
+  },
+  {
+    name: 'Chromosome Explorer',
+    href: '/dashboard/chromosome',
+    icon: Compass,
   },
   {
     name: 'AI Model Lab',
