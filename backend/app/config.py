@@ -8,9 +8,9 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api"
     ENVIRONMENT: str = os.getenv("NODE_ENV", os.getenv("ENVIRONMENT", "development"))
 
-    # Base directories
+    # Base directories (use writable /tmp on serverless read-only runtimes like Vercel)
     BASE_DIR: Path = Path(__file__).resolve().parent.parent
-    DATA_DIR: Path = BASE_DIR / "data"
+    DATA_DIR: Path = Path("/tmp/genomeai/data") if os.getenv("VERCEL") else (BASE_DIR / "data")
     UPLOAD_DIR: Path = DATA_DIR / "uploads"
     DB_PATH: Path = DATA_DIR / "genomics.db"
 
@@ -29,13 +29,15 @@ class Settings(BaseSettings):
     MAX_RECORD_COUNT: int = 10_000           # 10k records max per file
     MAX_TOTAL_WINDOWS: int = 100_000         # 100k windows max per analysis run
 
-    # CORS
-    CORS_ORIGINS: list[str] = [
-        o.strip() for o in os.getenv(
-            "CORS_ORIGINS",
-            "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001"
-        ).split(",") if o.strip()
-    ]
+    # CORS (comma-separated string to avoid pydantic-settings JSON decode issues)
+    CORS_ORIGINS: str = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001"
+    )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     # Host & Port
     HOST: str = os.getenv("HOST", "0.0.0.0")

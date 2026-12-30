@@ -1,3 +1,4 @@
+import os
 import time
 import logging
 from typing import List, Dict, Any, Tuple
@@ -16,6 +17,9 @@ class SparkGenomicsEngine:
         self._spark = None
 
     def get_spark_session(self):
+        if os.getenv("VERCEL"):
+            # Serverless Python runtime has no JVM; use fast vectorized Scikit-learn engine
+            return None
         if self._spark is None:
             try:
                 from pyspark.sql import SparkSession
