@@ -3,7 +3,11 @@ import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { getSession, SESSION_COOKIE_NAME } from '@/lib/auth';
 
-const BACKEND_URL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
+const BACKEND_URL =
+  process.env.BACKEND_INTERNAL_URL ||
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  'http://localhost:8000';
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
