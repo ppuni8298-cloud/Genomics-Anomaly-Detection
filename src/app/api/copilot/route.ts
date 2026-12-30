@@ -113,8 +113,71 @@ export async function POST(req: NextRequest) {
       `> *Scientific Disclaimer: Statistical anomaly scores reflect unsupervised outlier isolation depth under the configured model parameters and do not constitute confirmed biological mutations or clinical diagnoses.*`
   );
 
+  const fallbackReply = sections.join('\n');
+  let reply = fallbackReply;
+  let aiProvider: 'gemini' | 'deterministic' = 'deterministic';
+
+  const geminiApiKey = process.env.GEMINI_API_KEY;
+  if (geminiApiKey) {
+    const geminiModel = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+    try {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiApiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [
+                {
+                  text:
+                    'You are GenomeAI Copilot, a concise bioinformatics assistant inside a genomics anomaly detection platform. ' +
+                    'Ground every answer strictly in the provided workspace context and never invent dataset counts, metrics, or clinical diagnoses. ' +
+                    'End with a brief statistical disclaimer noting that anomaly scores are unsupervised computational outliers, not confirmed mutations or diagnoses.',
+                },
+              ],
+            },
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    text: `Workspace Context:\n${fallbackReply}\n\nUser Question:\n${prompt}`,
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 1024,
+            },
+          }),
+          signal: AbortSignal.timeout(15000),
+        }
+      );
+
+      if (geminiRes.ok) {
+        const geminiData = await geminiRes.json();
+        const candidateText = geminiData?.candidates?.[0]?.content?.parts
+          ?.map((p: { text?: string }) => p?.text || '')
+          .join('')
+          .trim();
+        if (candidateText) {
+          reply = candidateText;
+          aiProvider = 'gemini';
+        }
+      }
+    } catch {
+      // Gracefully fall back to deterministic grounded workspace summary
+    }
+  }
+
   return NextResponse.json({
-    reply: sections.join('\n'),
+    reply,
+    provider: aiProvider,
     grounded: {
       backendOnline: Boolean(backendStats),
       experimentCount: experiments.length,
