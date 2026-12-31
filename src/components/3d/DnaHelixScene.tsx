@@ -101,14 +101,17 @@ export function DnaHelixScene({
     return { strandA: sA, strandB: sB, rungs: connectingRungs };
   }, []);
 
-  // Ambient floating background particles
+  // Ambient floating background particles (deterministic pure coords)
   const particlePositions = useMemo(() => {
     const pCount = 70;
     const positions = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 8;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+      const hash1 = Math.sin(i * 12.9898 + 1.23) * 43758.5453;
+      const hash2 = Math.sin(i * 78.233 + 4.56) * 43758.5453;
+      const hash3 = Math.sin(i * 39.425 + 7.89) * 43758.5453;
+      positions[i * 3] = ((hash1 - Math.floor(hash1)) - 0.5) * 8;
+      positions[i * 3 + 1] = ((hash2 - Math.floor(hash2)) - 0.5) * 9;
+      positions[i * 3 + 2] = ((hash3 - Math.floor(hash3)) - 0.5) * 6;
     }
     return positions;
   }, []);

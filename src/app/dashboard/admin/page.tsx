@@ -30,27 +30,28 @@ export default function AdminPage() {
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const loadAdmin = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin');
-      if (res.status === 403 || res.status === 401) {
-        setForbidden(true);
-        return;
-      }
-      if (res.ok) {
-        const data = await res.json();
-        setUsers(data.users || []);
-        setLogs(data.recentLogs || []);
-        setTotals(data.totals || null);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadAdmin();
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin');
+        if (!active) return;
+        if (res.status === 403 || res.status === 401) {
+          setForbidden(true);
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (!active) return;
+          setUsers(data.users || []);
+          setLogs(data.recentLogs || []);
+          setTotals(data.totals || null);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const toggleRole = async (u: AdminUser) => {

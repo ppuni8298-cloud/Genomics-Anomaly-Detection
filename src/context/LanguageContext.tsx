@@ -231,10 +231,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<LangCode>('en');
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('genome_lang') as LangCode | null;
-      if (saved && DICT[saved]) setLangState(saved);
-    } catch {}
+    queueMicrotask(() => {
+      try {
+        const saved = localStorage.getItem('genome_lang') as LangCode | null;
+        if (saved && DICT[saved]) setLangState(saved);
+      } catch {}
+    });
   }, []);
 
   const setLang = (code: LangCode) => {

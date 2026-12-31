@@ -47,18 +47,17 @@ export function AnalysisProvider({ children }: { children: React.ReactNode }) {
 
   // Restore active job from sessionStorage if present
   useEffect(() => {
-    try {
-      const stored = sessionStorage.getItem('genome_active_job');
-      if (stored) {
-        const parsed: AnalysisJob = JSON.parse(stored);
-        if (parsed.status === 'running') {
-          // If it was stored as running, keep it or mark completed if enough time passed
-          setActiveJob(parsed);
-        } else if (parsed.status === 'completed') {
-          setActiveJob(parsed);
+    queueMicrotask(() => {
+      try {
+        const stored = sessionStorage.getItem('genome_active_job');
+        if (stored) {
+          const parsed: AnalysisJob = JSON.parse(stored);
+          if (parsed.status === 'running' || parsed.status === 'completed') {
+            setActiveJob(parsed);
+          }
         }
-      }
-    } catch {}
+      } catch {}
+    });
   }, []);
 
   // Update sessionStorage whenever activeJob changes
@@ -178,9 +177,9 @@ export function AnalysisProvider({ children }: { children: React.ReactNode }) {
 
       setActiveJob(completedJob);
       return record;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Background analysis error:', err);
-      const errorMsg = err.message || 'Analysis pipeline execution failed.';
+      const errorMsg = (err instanceof Error ? err.message : '') || 'Analysis pipeline execution failed.';
       setActiveJob((prev) =>
         prev
           ? {

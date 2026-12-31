@@ -31,7 +31,7 @@ async function forwardRequest(req: NextRequest, { params }: { params: Promise<{ 
   }
 
   try {
-    let body: any = undefined;
+    let body: BodyInit | undefined = undefined;
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       body = await req.arrayBuffer();
     }

@@ -49,24 +49,23 @@ export default function HistoryPage() {
   }, [enableDemoMode]);
 
   useEffect(() => {
-    if (!selectedAnalysisId) {
-      setVizData(null);
-      return;
-    }
+    if (!selectedAnalysisId) return;
 
+    let active = true;
     async function loadViz() {
       setIsLoadingViz(true);
       try {
         const viz = await getAnalysisVisualizations(selectedAnalysisId!);
-        setVizData(viz);
+        if (active) setVizData(viz);
       } catch (err) {
         console.error('Failed to load visualizations:', err);
       } finally {
-        setIsLoadingViz(false);
+        if (active) setIsLoadingViz(false);
       }
     }
 
     loadViz();
+    return () => { active = false; };
   }, [selectedAnalysisId]);
 
   // Apply sorting
@@ -200,7 +199,7 @@ export default function HistoryPage() {
             <ArrowUpDown className="w-3.5 h-3.5 text-[#A7B1C8]" />
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
+              onChange={(e) => setSortBy(e.target.value as 'date-desc' | 'date-asc' | 'anomalies')}
               className="bg-[#050816]/80 border border-[#1A234A] focus:border-[#28D7FF] rounded-xl px-3 py-2 text-xs text-white focus:outline-none font-mono"
             >
               <option value="date-desc">Newest First</option>

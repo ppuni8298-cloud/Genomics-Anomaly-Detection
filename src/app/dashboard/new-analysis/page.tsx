@@ -99,9 +99,10 @@ export default function NewAnalysisPage() {
         contaminationRate: cRate,
         randomSeed: rSeed,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Analysis failed:', err);
-      setFormError(err.message || 'Analysis pipeline execution failed. Ensure the FastAPI backend is running on port 8000.');
+      const msg = err instanceof Error ? err.message : '';
+      setFormError(msg || 'Analysis pipeline execution failed. Ensure the FastAPI backend is running on port 8000.');
     }
   };
 

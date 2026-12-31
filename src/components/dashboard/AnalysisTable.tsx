@@ -56,16 +56,18 @@ export default function AnalysisTable({
   // Sync with global inspectedRecord if triggered from background banner
   useEffect(() => {
     if (inspectedRecord) {
-      setSelectedRecord(inspectedRecord);
+      queueMicrotask(() => setSelectedRecord(inspectedRecord));
     }
   }, [inspectedRecord]);
 
   // Fetch details when selectedRecord changes
   useEffect(() => {
     if (!selectedRecord) {
-      setRecordDetails(null);
-      setVizData(null);
-      setShowVisualizer(false);
+      queueMicrotask(() => {
+        setRecordDetails(null);
+        setVizData(null);
+        setShowVisualizer(false);
+      });
       return;
     }
 

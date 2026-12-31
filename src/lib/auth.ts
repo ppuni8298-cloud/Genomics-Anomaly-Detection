@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
+import type { NextResponse } from 'next/server';
 import prisma from './prisma';
 
 export const SESSION_COOKIE_NAME = 'genome_session_token';
@@ -96,7 +97,7 @@ export async function createSession(user: { id: string; email: string; name: str
 /**
  * Attaches the session cookie to an outgoing NextResponse
  */
-export function attachSessionCookie(response: any, token: string) {
+export function attachSessionCookie(response: NextResponse, token: string) {
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isSecureCookie,
@@ -109,7 +110,7 @@ export function attachSessionCookie(response: any, token: string) {
 /**
  * Clears the session cookie on an outgoing NextResponse
  */
-export function clearSessionCookie(response: any) {
+export function clearSessionCookie(response: NextResponse) {
   response.cookies.set(SESSION_COOKIE_NAME, '', {
     httpOnly: true,
     secure: isSecureCookie,

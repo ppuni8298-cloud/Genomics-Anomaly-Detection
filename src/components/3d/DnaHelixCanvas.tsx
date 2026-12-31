@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect, useSyncExternalStore } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { DnaHelixScene, type NucleotideSelection } from './DnaHelixScene';
@@ -86,33 +86,30 @@ function WebGlFallback() {
   );
 }
 
+const emptySubscribe = () => () => {};
+
 export default function DnaHelixCanvas() {
-  const [hasMounted, setHasMounted] = useState(false);
+  const hasMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [webGlSupported, setWebGlSupported] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [selectedNucleotide, setSelectedNucleotide] = useState<NucleotideSelection | null>(null);
 
   useEffect(() => {
-    setHasMounted(true);
-
-    // Check for reduced motion preference
     if (typeof window !== 'undefined') {
       const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      setReducedMotion(mediaQuery.matches);
-
       const handleChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
       mediaQuery.addEventListener('change', handleChange);
 
-      // Check WebGL availability
-      try {
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-        if (!gl) {
+      queueMicrotask(() => {
+        setReducedMotion(mediaQuery.matches);
+        try {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+          if (!gl) setWebGlSupported(false);
+        } catch {
           setWebGlSupported(false);
         }
-      } catch {
-        setWebGlSupported(false);
-      }
+      });
 
       return () => mediaQuery.removeEventListener('change', handleChange);
     }

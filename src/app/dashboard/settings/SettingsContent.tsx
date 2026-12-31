@@ -27,15 +27,10 @@ interface SettingsContentProps {
 }
 
 export default function SettingsContent({ user, sessionId }: SettingsContentProps) {
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' ? localStorage.getItem('genome_reduced_motion') === 'true' : false
+  );
   const { theme, setTheme } = useTheme();
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedMotion = localStorage.getItem('genome_reduced_motion') === 'true';
-      setReducedMotion(savedMotion);
-    }
-  }, []);
 
   const toggleReducedMotion = () => {
     const nextVal = !reducedMotion;

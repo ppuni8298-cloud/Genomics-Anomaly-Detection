@@ -68,3 +68,4 @@ backend/data/uploads/*
 !backend/data/uploads/.gitkeep
 
 .vercel
+.env*

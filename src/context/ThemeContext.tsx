@@ -12,40 +12,38 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function applyThemeClass(targetTheme: Theme) {
+  const root = document.documentElement;
+  if (targetTheme === 'light') {
+    root.classList.remove('dark');
+    root.classList.add('light');
+    root.setAttribute('data-theme', 'light');
+  } else {
+    root.classList.remove('light');
+    root.classList.add('dark');
+    root.setAttribute('data-theme', 'dark');
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('dark');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Read persisted theme or default to dark
-    try {
-      const savedTheme = localStorage.getItem('genome_theme') as Theme | null;
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        setThemeState(savedTheme);
-        applyThemeClass(savedTheme);
-      } else {
-        // Default to dark mode for genomics biotech theme
-        setThemeState('dark');
+    queueMicrotask(() => {
+      try {
+        const savedTheme = localStorage.getItem('genome_theme') as Theme | null;
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          setThemeState(savedTheme);
+          applyThemeClass(savedTheme);
+        } else {
+          setThemeState('dark');
+          applyThemeClass('dark');
+        }
+      } catch {
         applyThemeClass('dark');
       }
-    } catch {
-      applyThemeClass('dark');
-    }
-    setMounted(true);
+    });
   }, []);
-
-  const applyThemeClass = (targetTheme: Theme) => {
-    const root = document.documentElement;
-    if (targetTheme === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-      root.setAttribute('data-theme', 'light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-      root.setAttribute('data-theme', 'dark');
-    }
-  };
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);

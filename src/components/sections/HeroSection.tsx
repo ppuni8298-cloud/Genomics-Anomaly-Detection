@@ -102,7 +102,7 @@ export default function HeroSection() {
   };
 
   // Live genomic sequence metrics (real-world molecular calculations)
-  const metrics = useMemo(() => {
+  const metrics = (() => {
     const clean = sequenceInput.toUpperCase().replace(/[^ATGC]/g, '');
     const len = clean.length || 1;
     let a = 0, t = 0, g = 0, c = 0, cg = 0;
@@ -147,7 +147,7 @@ export default function HeroSection() {
     const startCodons = (clean.match(/ATG/g) || []).length;
 
     return { len: clean.length, a, t, g, c, gc, tm, cpgRatio, revComp, mrna, score, isAnomaly, codons, startCodons };
-  }, [sequenceInput]);
+  })();
 
   const handleFastaUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -189,7 +189,7 @@ export default function HeroSection() {
     if (!v) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      setIsVideoPaused(true);
+      queueMicrotask(() => setIsVideoPaused(true));
       v.pause();
     } else {
       const p = v.play();

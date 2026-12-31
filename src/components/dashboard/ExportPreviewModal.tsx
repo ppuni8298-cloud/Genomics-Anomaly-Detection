@@ -65,17 +65,19 @@ export default function ExportPreviewModal({
   const [parsedRows, setParsedRows] = useState<CsvRow[]>([]);
 
   useEffect(() => {
-    setActiveTab(initialFormat);
+    queueMicrotask(() => setActiveTab(initialFormat));
   }, [initialFormat]);
 
   // Set default filename based on tab
   useEffect(() => {
     const idTag = analysisId || 'all';
-    if (activeTab === 'csv') {
-      setFileName(`genomic_anomalies_${idTag}.csv`);
-    } else {
-      setFileName(`genomic_analysis_report_${idTag}.md`);
-    }
+    queueMicrotask(() => {
+      if (activeTab === 'csv') {
+        setFileName(`genomic_anomalies_${idTag}.csv`);
+      } else {
+        setFileName(`genomic_analysis_report_${idTag}.md`);
+      }
+    });
   }, [activeTab, analysisId]);
 
   // Load preview data when modal opens
@@ -83,7 +85,9 @@ export default function ExportPreviewModal({
     if (!isOpen) return;
 
     let isSubscribed = true;
-    setIsLoading(true);
+    queueMicrotask(() => {
+      if (isSubscribed) setIsLoading(true);
+    });
 
     async function loadPreview() {
       try {

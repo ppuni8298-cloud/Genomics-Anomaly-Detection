@@ -27,28 +27,28 @@ export default function ExperimentsPage() {
   const [logs, setLogs] = useState<AuditItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [expRes, logRes] = await Promise.all([
-        fetch('/api/experiments'),
-        fetch('/api/audit-logs'),
-      ]);
-      if (expRes.ok) {
-        const d = await expRes.json();
-        setExperiments(d.experiments || []);
-      }
-      if (logRes.ok) {
-        const d = await logRes.json();
-        setLogs(d.logs || []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    let active = true;
+    (async () => {
+      try {
+        const [expRes, logRes] = await Promise.all([
+          fetch('/api/experiments'),
+          fetch('/api/audit-logs'),
+        ]);
+        if (!active) return;
+        if (expRes.ok) {
+          const d = await expRes.json();
+          if (active) setExperiments(d.experiments || []);
+        }
+        if (logRes.ok) {
+          const d = await logRes.json();
+          if (active) setLogs(d.logs || []);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const deleteExperiment = async (id: string) => {
