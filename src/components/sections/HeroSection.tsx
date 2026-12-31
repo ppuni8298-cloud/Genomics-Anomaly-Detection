@@ -45,6 +45,17 @@ const HEADLINE_WORDS: Array<{ text: string; italic?: boolean }> = [
   { text: 'Intelligence.', italic: true },
 ];
 
+const CODON_TABLE: Record<string, string> = {
+  TTT:'Phe',TTC:'Phe',TTA:'Leu',TTG:'Leu',CTT:'Leu',CTC:'Leu',CTA:'Leu',CTG:'Leu',
+  ATT:'Ile',ATC:'Ile',ATA:'Ile',ATG:'Met',GTT:'Val',GTC:'Val',GTA:'Val',GTG:'Val',
+  TCT:'Ser',TCC:'Ser',TCA:'Ser',TCG:'Ser',CCT:'Pro',CCC:'Pro',CCA:'Pro',CCG:'Pro',
+  ACT:'Thr',ACC:'Thr',ACA:'Thr',ACG:'Thr',GCT:'Ala',GCC:'Ala',GCA:'Ala',GCG:'Ala',
+  TAT:'Tyr',TAC:'Tyr',TAA:'STOP',TAG:'STOP',CAT:'His',CAC:'His',CAA:'Gln',CAG:'Gln',
+  AAT:'Asn',AAC:'Asn',AAA:'Lys',AAG:'Lys',GAT:'Asp',GAC:'Asp',GAA:'Glu',GAG:'Glu',
+  TGT:'Cys',TGC:'Cys',TGA:'STOP',TGG:'Trp',CGT:'Arg',CGC:'Arg',CGA:'Arg',CGG:'Arg',
+  AGT:'Ser',AGC:'Ser',AGA:'Arg',AGG:'Arg',GGT:'Gly',GGC:'Gly',GGA:'Gly',GGG:'Gly',
+};
+
 const SAMPLE_PRESETS = [
   {
     id: 'normal',
@@ -126,7 +137,16 @@ export default function HeroSection() {
     const deviation = Math.abs(gc - 50) / 50;
     const score = Number((0.12 + deviation * 0.82).toFixed(2));
     const isAnomaly = gc > 68 || gc < 32 || cpgRatio > 1.35;
-    return { len: clean.length, a, t, g, c, gc, tm, cpgRatio, revComp, mrna, score, isAnomaly };
+
+    // Real-time Codon -> Amino Acid Translation (first 12 codons)
+    const codons: Array<{ codon: string; aa: string }> = [];
+    for (let i = 0; i + 2 < clean.length && codons.length < 12; i += 3) {
+      const codon = clean.slice(i, i + 3);
+      codons.push({ codon, aa: CODON_TABLE[codon] || 'Xaa' });
+    }
+    const startCodons = (clean.match(/ATG/g) || []).length;
+
+    return { len: clean.length, a, t, g, c, gc, tm, cpgRatio, revComp, mrna, score, isAnomaly, codons, startCodons };
   }, [sequenceInput]);
 
   const handleFastaUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -513,6 +533,39 @@ export default function HeroSection() {
               <span className="text-zinc-900 truncate">{metrics.mrna || '—'}</span>
             </div>
           </div>
+
+          {/* Animated Codon-to-Protein Translation Strip */}
+          {metrics.codons.length > 0 && (
+            <div className="mt-3 p-3.5 rounded-2xl bg-white/65 border border-black/[0.06] space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono text-zinc-600">
+                <span>5&apos;→3&apos; Codon → Amino Acid Translation (First {metrics.codons.length} triplets)</span>
+                <span className="px-2 py-0.5 rounded-full bg-black/[0.05] text-zinc-800">
+                  Start Codons (ATG): {metrics.startCodons}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {metrics.codons.map((c, idx) => (
+                  <motion.span
+                    key={`${c.codon}-${idx}`}
+                    initial={{ opacity: 0, scale: 0.88 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: idx * 0.025, type: 'spring', stiffness: 320, damping: 22 }}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border ${
+                      c.aa === 'Met'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                        : c.aa === 'STOP'
+                        ? 'bg-rose-50 border-rose-300 text-rose-900'
+                        : 'bg-white/90 border-black/10 text-zinc-800'
+                    }`}
+                  >
+                    <span className="text-zinc-400">{c.codon}</span>
+                    <span>→</span>
+                    <strong>{c.aa}</strong>
+                  </motion.span>
+                ))}
+              </div>
+            </div>
+          )}
         </motion.div>
 
         {/* Animated Glassmorphic Pipeline Strip */}

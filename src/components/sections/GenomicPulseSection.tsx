@@ -152,11 +152,12 @@ export default function GenomicPulseSection() {
                 return (
                   <motion.div
                     key={node.label}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
+                    initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    whileHover={{ y: -3, scale: 1.02 }}
                     viewport={{ once: true }}
-                    transition={{ delay: i * 0.06 }}
-                    className="p-4 rounded-2xl bg-white/85 border border-black/[0.07] shadow-sm flex flex-col justify-between gap-2"
+                    transition={{ delay: i * 0.06, type: 'spring', stiffness: 280, damping: 22 }}
+                    className="p-4 rounded-2xl bg-white/85 border border-black/[0.07] shadow-sm hover:shadow-md flex flex-col justify-between gap-2 transition-shadow"
                   >
                     <div className="flex items-center justify-between">
                       <Icon className="w-4 h-4 text-zinc-800" />
