@@ -3,7 +3,11 @@ import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { getSession, SESSION_COOKIE_NAME } from '@/lib/auth';
 
-const BACKEND_URL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
+const BACKEND_URL =
+  process.env.BACKEND_INTERNAL_URL ||
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  'http://localhost:8000';
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
@@ -41,7 +45,7 @@ export async function POST(req: NextRequest) {
       const res = await fetch(`${BACKEND_URL}/api/dashboard/stats`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
-        signal: AbortSignal.timeout(1800),
+        signal: AbortSignal.timeout(10000),
       });
       if (res.ok) {
         backendStats = await res.json();

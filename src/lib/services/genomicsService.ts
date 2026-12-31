@@ -124,6 +124,11 @@ export async function uploadDataset(file: File, description = ''): Promise<Datas
   });
 
   if (!res.ok) {
+    if (res.status === 413) {
+      throw new Error(
+        'File exceeds Vercel\'s 4.5 MB serverless upload limit. Please upload a FASTA/CSV file under 4.5 MB on the hosted deployment (or use the local backend for files up to 50 MB).'
+      );
+    }
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.detail || `Upload failed with HTTP status ${res.status}`);
   }

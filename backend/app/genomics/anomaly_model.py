@@ -211,7 +211,7 @@ class GenomicAnomalyModel:
         for idx, (pred, norm_score) in enumerate(zip(predictions, normalized_scores)):
             row = features[idx]
             score_val = round(float(norm_score), 3)
-            is_flagged = (pred == -1 or norm_score >= 0.70)
+            is_flagged = bool(pred == -1 or norm_score >= 0.70)
             max_homopoly = max(row["max_run_a"], row["max_run_t"], row["max_run_g"], row["max_run_c"])
 
             # Compute top 3 deviating features via z-score for explainability
@@ -370,7 +370,7 @@ def run_model_comparison(
             "severity_counts": severity_counts,
             "top_anomalies": anomalies[:5],
             "pca_sample": [
-                {"pc1": w.get("pc1", 0.0), "pc2": w.get("pc2", 0.0), "is_anomaly": w["is_anomaly"], "score": w["score"]}
+                {"pc1": float(w.get("pc1", 0.0)), "pc2": float(w.get("pc2", 0.0)), "is_anomaly": bool(w["is_anomaly"]), "score": float(w["score"])}
                 for w in scored_windows[:120]
             ],
         })
