@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BrainCircuit, Play, Save, AlertCircle, CheckCircle2, Cpu, Sparkles } from 'lucide-react';
+import { DnaLoader } from '@/components/ui/DnaLoader';
 
 interface ModelResult {
   model_type: string;
@@ -212,6 +213,15 @@ export default function AiLabPage() {
           </div>
         </div>
       </div>
+
+      {running && (
+        <div className="glass-panel rounded-2xl p-6">
+          <DnaLoader
+            label="Executing Multi-Model Anomaly Pipeline..."
+            sublabel="Extracting 27-D k-mer features & computing PCA projections"
+          />
+        </div>
+      )}
 
       {error && (
         <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-sm text-amber-200">

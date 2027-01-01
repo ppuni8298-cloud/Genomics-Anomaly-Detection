@@ -14,6 +14,7 @@ import {
   Server,
 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 interface HeaderProps {
   user: {
@@ -44,6 +45,31 @@ const ROUTE_INFO: Record<string, { title: string; description: string; breadcrum
     title: 'Anomaly Explorer',
     description: 'Filter, inspect, and investigate genomic loci isolated by the Isolation Forest model.',
     breadcrumb: 'Anomalies',
+  },
+  '/dashboard/chromosome': {
+    title: 'Chromosome Explorer',
+    description: 'Zoom and pan across chromosome coordinates, GC-content tracks, and anomaly markers.',
+    breadcrumb: 'Chromosome',
+  },
+  '/dashboard/ai-lab': {
+    title: 'AI Anomaly Detection Laboratory',
+    description: 'Compare Isolation Forest, LOF, One-Class SVM, DBSCAN, and Ensemble models.',
+    breadcrumb: 'AI Lab',
+  },
+  '/dashboard/copilot': {
+    title: 'AI Research Copilot',
+    description: 'Retrieval-grounded assistant for experiments, datasets, and sequence diagnostics.',
+    breadcrumb: 'Copilot',
+  },
+  '/dashboard/experiments': {
+    title: 'Experiments & Audit Console',
+    description: 'Track reproducible ML experiments and security audit trails.',
+    breadcrumb: 'Experiments',
+  },
+  '/dashboard/admin': {
+    title: 'Enterprise Admin Console',
+    description: 'Manage accounts, role-based access control, and platform audit logs.',
+    breadcrumb: 'Admin',
   },
   '/dashboard/datasets': {
     title: 'Dataset Manager',
@@ -125,8 +151,9 @@ export default function DashboardHeader({ user, onOpenMobileMenu }: HeaderProps)
           </div>
         </div>
 
-        {/* Right: Live System Status + User Menu */}
+        {/* Right: Language Switcher + Theme Toggle + Live System Status + User Menu */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher compact />
           <ThemeToggle />
 
           {/* Live System Status Indicator */}
