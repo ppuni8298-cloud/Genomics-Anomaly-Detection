@@ -172,14 +172,53 @@ export default function DashboardSidebar({ user, isOpen = false, onClose }: Side
 
       {/* Navigation Links */}
       <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+        {isAdmin && (
+          <div className="mb-4 pb-3 border-b border-[#8B5CF6]/25 space-y-1.5">
+            <div className="px-3 pb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#C084FC] font-semibold">
+              <span>{t('side.adminGroup', 'Admin Command Center')}</span>
+              <span className="px-1.5 py-0.5 rounded text-[9px] bg-[#8B5CF6]/25 text-[#C084FC] border border-[#8B5CF6]/40">
+                ADMIN
+              </span>
+            </div>
+
+            {[
+              { name: 'Command Center', href: '/dashboard/admin', icon: Shield },
+              { name: 'User & Role Control', href: '/dashboard/admin?tab=users', icon: User },
+              { name: 'Global Data Oversight', href: '/dashboard/admin?tab=data', icon: Database },
+              { name: 'Security & Audit Logs', href: '/dashboard/admin?tab=audit', icon: ShieldAlert },
+            ].map((adminItem) => {
+              const Icon = adminItem.icon;
+              const isActive = pathname === '/dashboard/admin' && adminItem.href === '/dashboard/admin';
+              return (
+                <Link
+                  key={adminItem.name}
+                  href={adminItem.href}
+                  onClick={onClose}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-[#8B5CF6]/25 text-white border border-[#8B5CF6]/50'
+                      : 'text-[#C084FC] hover:text-white hover:bg-[#8B5CF6]/15 border border-transparent'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-4 h-4" />
+                    <span>{adminItem.name}</span>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
         <div className="px-3 pb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#A7B1C8]/60 font-semibold">
-          <span>{isAdmin ? t('side.adminGroup', 'Admin Governance') : t('side.userGroup', 'Research Workspace')}</span>
+          <span>{isAdmin ? 'Research Modules (Inspect)' : t('side.userGroup', 'Research Workspace')}</span>
           <span
             className={`px-1.5 py-0.5 rounded text-[9px] ${
-              isAdmin ? 'bg-[#8B5CF6]/20 text-[#C084FC]' : 'bg-[#28D7FF]/15 text-[#28D7FF]'
+              isAdmin ? 'bg-white/10 text-slate-300' : 'bg-[#28D7FF]/15 text-[#28D7FF]'
             }`}
           >
-            {isAdmin ? 'ADMIN' : 'USER'}
+            {isAdmin ? 'TOOLS' : 'USER'}
           </span>
         </div>
 
@@ -242,28 +281,6 @@ export default function DashboardSidebar({ user, isOpen = false, onClose }: Side
             </motion.div>
           );
         })}
-
-        {isAdmin && (
-          <motion.div whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 400, damping: 28 }}>
-            <Link
-              href="/dashboard/admin"
-              onClick={onClose}
-              className={`relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors group overflow-hidden ${
-                pathname.startsWith('/dashboard/admin')
-                  ? 'text-white border border-[#8B5CF6]/50 shadow-[0_6px_20px_-6px_rgba(139,92,246,0.3)]'
-                  : 'text-[#C084FC] hover:text-white hover:bg-black/[0.04] border border-transparent'
-              }`}
-            >
-              <div className="flex items-center gap-3 relative z-10">
-                <Shield className="w-4 h-4" />
-                <span>{t('side.admin', 'Admin Console')}</span>
-              </div>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#8B5CF6]/20 border border-[#8B5CF6]/40">
-                ADMIN
-              </span>
-            </Link>
-          </motion.div>
-        )}
 
         <div className="px-3 pt-3">
           <LanguageSwitcher />

@@ -21,21 +21,24 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  const isAdmin = session.user.role === 'admin';
+  const whereClause = isAdmin ? {} : { userId: session.user.id };
+
   const [experiments, twins, simulations, synthetics, bookmarks] = await Promise.all([
-    prisma.experiment.findMany({ where: { userId: session.user.id }, take: 20, orderBy: { createdAt: 'desc' } }),
-    prisma.digitalTwin.findMany({ where: { userId: session.user.id }, take: 20, orderBy: { createdAt: 'desc' } }),
-    prisma.simulation.findMany({ where: { userId: session.user.id }, take: 20, orderBy: { createdAt: 'desc' } }),
-    prisma.syntheticDataset.findMany({ where: { userId: session.user.id }, take: 20, orderBy: { createdAt: 'desc' } }),
-    prisma.anomalyBookmark.findMany({ where: { userId: session.user.id }, take: 20, orderBy: { createdAt: 'desc' } }),
+    prisma.experiment.findMany({ where: whereClause, take: isAdmin ? 40 : 20, orderBy: { createdAt: 'desc' } }),
+    prisma.digitalTwin.findMany({ where: whereClause, take: isAdmin ? 40 : 20, orderBy: { createdAt: 'desc' } }),
+    prisma.simulation.findMany({ where: whereClause, take: isAdmin ? 40 : 20, orderBy: { createdAt: 'desc' } }),
+    prisma.syntheticDataset.findMany({ where: whereClause, take: isAdmin ? 40 : 20, orderBy: { createdAt: 'desc' } }),
+    prisma.anomalyBookmark.findMany({ where: whereClause, take: isAdmin ? 40 : 20, orderBy: { createdAt: 'desc' } }),
   ]);
 
   const nodes: GraphNodePayload[] = [
     {
       id: 'workspace',
-      label: `${session.user.name} Lab`,
+      label: isAdmin ? 'GenomeAI Global Platform' : `${session.user.name} Lab`,
       type: 'workspace',
-      meta: { role: session.user.role, organization: session.user.organization },
-      href: '/dashboard',
+      meta: { role: session.user.role, organization: session.user.organization, scope: isAdmin ? 'ALL_USERS' : 'PERSONAL' },
+      href: isAdmin ? '/dashboard/admin' : '/dashboard',
       createdAt: new Date().toISOString(),
     },
   ];
