@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { AnimatePresence, motion } from 'framer-motion';
 import * as THREE from 'three';
@@ -12,17 +12,17 @@ function IntroMolecularScene({ stage }: { stage: number }) {
   const particlesRef = useRef<THREE.Points>(null);
 
   const { strandA, strandB, particlePositions } = useMemo(() => {
-    const count = 24;
+    const count = 20;
     const radius = 1.25;
     const sA: [number, number, number][] = [];
     const sB: [number, number, number][] = [];
     for (let i = 0; i < count; i++) {
-      const a = i * 0.42;
-      const y = (i - count / 2) * 0.24;
+      const a = i * 0.44;
+      const y = (i - count / 2) * 0.25;
       sA.push([Math.cos(a) * radius, y, Math.sin(a) * radius]);
       sB.push([Math.cos(a + Math.PI) * radius, y, Math.sin(a + Math.PI) * radius]);
     }
-    const pCount = 260;
+    const pCount = 180;
     const pos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
       const h1 = Math.sin(i * 12.9898 + 1.1) * 43758.5453;
@@ -48,7 +48,6 @@ function IntroMolecularScene({ stage }: { stage: number }) {
     if (scanRef.current) {
       scanRef.current.position.y = Math.sin(t * 2.1) * 2.4;
     }
-    // Smooth camera fly-in on later stages
     const targetZ = stage >= 3 ? 2.8 : 5.6;
     state.camera.position.z += (targetZ - state.camera.position.z) * 0.03;
   });
@@ -139,14 +138,14 @@ export default function CinematicIntro({
       setStage(0);
     });
 
-    const t1 = setTimeout(() => setStage(1), 700);
-    const t2 = setTimeout(() => setStage(2), 1400);
-    const t3 = setTimeout(() => setStage(3), 2200);
+    const t1 = setTimeout(() => setStage(1), 500);
+    const t2 = setTimeout(() => setStage(2), 1100);
+    const t3 = setTimeout(() => setStage(3), 1800);
     const t4 = setTimeout(() => {
       sessionStorage.setItem('genome_intro_seen', '1');
       setVisible(false);
       onComplete?.();
-    }, 3600);
+    }, 2800);
 
     return () => {
       clearTimeout(t1);
@@ -164,73 +163,69 @@ export default function CinematicIntro({
     onComplete?.();
   };
 
+  if (!visible) return null;
+
   return (
     <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.55 }}
-          className="fixed inset-0 z-[100] bg-[#050816] text-[#F8FAFC] flex flex-col items-center justify-center overflow-hidden"
-        >
-          <div className="absolute inset-0">
-            <Canvas camera={{ position: [0, 0, 5.6], fov: 45 }} dpr={[1, 1.5]}>
-              <Suspense fallback={null}>
-                <IntroMolecularScene stage={stage} />
-              </Suspense>
-            </Canvas>
-          </div>
+      <motion.div
+        initial={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.45 }}
+        className="fixed inset-0 z-[100] bg-[#050816] text-[#F8FAFC] flex flex-col items-center justify-center overflow-hidden"
+      >
+        <div className="absolute inset-0">
+          <Canvas camera={{ position: [0, 0, 5.6], fov: 45 }} dpr={[1, 1.5]}>
+            <IntroMolecularScene stage={stage} />
+          </Canvas>
+        </div>
 
-          {/* Overlay Controls & Title Reveal */}
-          <div className="relative z-10 flex flex-col items-center text-center px-6 pointer-events-none">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: stage >= 2 ? 1 : 0, scale: stage >= 2 ? 1 : 0.9 }}
-              transition={{ duration: 0.6 }}
-              className="space-y-3"
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 backdrop-blur-md border border-[#28D7FF]/40 text-xs font-mono text-[#28D7FF]">
-                <span>A · T · G · C · AI</span>
-              </div>
-              <h2 className="font-editorial text-5xl sm:text-7xl tracking-tight text-white">
-                Genome<span className="italic text-[#28D7FF]">AI</span>
-              </h2>
-              <p className="text-xs sm:text-sm font-mono tracking-[0.28em] text-[#A7B1C8] uppercase">
-                BEYOND SEQUENCE. INTO DISCOVERY.
-              </p>
-            </motion.div>
-
-            <p className="mt-10 text-xs font-mono text-[#28D7FF]/90">
-              {STAGES[stage]}
+        <div className="relative z-10 flex flex-col items-center text-center px-6 pointer-events-none">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: stage >= 2 ? 1 : 0, scale: stage >= 2 ? 1 : 0.9 }}
+            transition={{ duration: 0.5 }}
+            className="space-y-3"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 backdrop-blur-md border border-[#28D7FF]/40 text-xs font-mono text-[#28D7FF]">
+              <span>A · T · G · C · AI</span>
+            </div>
+            <h2 className="font-editorial text-5xl sm:text-7xl tracking-tight text-white">
+              Genome<span className="italic text-[#28D7FF]">AI</span>
+            </h2>
+            <p className="text-xs sm:text-sm font-mono tracking-[0.28em] text-[#A7B1C8] uppercase">
+              BEYOND SEQUENCE. INTO DISCOVERY.
             </p>
-          </div>
+          </motion.div>
 
-          {/* Bottom Action Bar */}
-          <div className="absolute bottom-8 inset-x-0 flex items-center justify-center gap-3 z-20 px-4">
-            <button
-              type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                if (next) playPulse();
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono bg-white/10 hover:bg-white/20 border border-white/15 text-[#A7B1C8] cursor-pointer"
-            >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#28D7FF]" /> : <VolumeX className="w-3.5 h-3.5" />}
-              <span>{soundEnabled ? 'Audio On' : 'Audio Off'}</span>
-            </button>
+          <p className="mt-10 text-xs font-mono text-[#28D7FF]/90">
+            {STAGES[stage]}
+          </p>
+        </div>
 
-            <button
-              type="button"
-              onClick={dismiss}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold bg-white text-black hover:bg-zinc-200 transition-colors cursor-pointer"
-            >
-              <span>Skip Introduction</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </motion.div>
-      )}
+        <div className="absolute bottom-8 inset-x-0 flex items-center justify-center gap-3 z-20 px-4">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              if (next) playPulse();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono bg-white/10 hover:bg-white/20 border border-white/15 text-[#A7B1C8] cursor-pointer"
+          >
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#28D7FF]" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>{soundEnabled ? 'Audio On' : 'Audio Off'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={dismiss}
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold bg-white text-black hover:bg-zinc-200 transition-colors cursor-pointer"
+          >
+            <span>Skip Introduction</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </motion.div>
     </AnimatePresence>
   );
 }

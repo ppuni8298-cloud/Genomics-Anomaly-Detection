@@ -1,4 +1,5 @@
 import React from 'react';
+import dynamic from 'next/dynamic';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/sections/HeroSection';
@@ -8,7 +9,8 @@ import FeaturesSection from '@/components/sections/FeaturesSection';
 import HowItWorksSection from '@/components/sections/HowItWorksSection';
 import TechStackSection from '@/components/sections/TechStackSection';
 import ScrollProgressBar from '@/components/ui/ScrollProgressBar';
-import CinematicIntro from '@/components/3d/CinematicIntro';
+
+const CinematicIntro = dynamic(() => import('@/components/3d/CinematicIntro'));
 
 export default function Home() {
   return (
