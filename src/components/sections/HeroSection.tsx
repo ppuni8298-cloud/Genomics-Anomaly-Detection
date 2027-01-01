@@ -311,7 +311,7 @@ export default function HeroSection() {
                 type="button"
                 onClick={() => {
                   setLaunchingWorkspace(true);
-                  setTimeout(() => router.push('/login'), 420);
+                  router.push('/login');
                 }}
                 className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-medium text-zinc-900 bg-white/80 backdrop-blur-md border border-black/10 hover:bg-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.9)] cursor-pointer"
               >

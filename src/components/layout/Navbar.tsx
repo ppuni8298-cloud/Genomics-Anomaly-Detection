@@ -102,7 +102,7 @@ export default function Navbar() {
 
           {/* Quick Actions (always accessible) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <LanguageSwitcher compact />
+            <LanguageSwitcher compact tone="light" />
             {user ? (
               <Link
                 href={user.role === 'admin' ? '/dashboard/admin' : '/dashboard'}

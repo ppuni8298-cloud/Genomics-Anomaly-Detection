@@ -30,17 +30,23 @@ export default function KnowledgeGraphPage() {
   const [edges, setEdges] = useState<GraphEdge[]>([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         const res = await fetch('/api/knowledge-graph');
-        if (res.ok && active) {
+        if (!active) return;
+        if (res.ok) {
           const d = await res.json();
           setNodes(d.nodes || []);
           setEdges(d.edges || []);
+        } else {
+          setErrorMsg('Unable to load Knowledge Graph records. Please refresh or sign in again.');
         }
+      } catch {
+        if (active) setErrorMsg('Network error loading Knowledge Graph.');
       } finally {
         if (active) setLoading(false);
       }
@@ -92,7 +98,15 @@ export default function KnowledgeGraphPage() {
         ))}
       </div>
 
-      <div className="glass-panel rounded-2xl p-6">
+      <div className="glass-panel rounded-2xl p-6 space-y-4">
+        {errorMsg && (
+          <p className="text-xs font-mono text-amber-400">{errorMsg}</p>
+        )}
+        {!errorMsg && positioned.length <= 1 && (
+          <p className="text-xs text-[#A7B1C8]">
+            Your workspace graph currently has only the root node. Create a <strong>Digital Twin</strong>, run a <strong>Simulation</strong>, or generate a <strong>Synthetic Genome</strong> to populate connected entities.
+          </p>
+        )}
         <svg viewBox="0 0 600 360" className="w-full h-80">
           {edges.map((e, idx) => {
             const from = posMap[e.from];

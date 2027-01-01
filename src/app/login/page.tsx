@@ -67,10 +67,8 @@ export default function LoginPage() {
           ? 'Admin Director signed in! Redirecting to Admin Console...'
           : 'Demo Researcher signed in! Redirecting to dashboard...'
       );
-      setTimeout(() => {
-        router.push(role === 'admin' ? '/dashboard/admin' : '/dashboard');
-        router.refresh();
-      }, 600);
+      router.push(role === 'admin' ? '/dashboard/admin' : '/dashboard');
+      router.refresh();
     } catch {
       setErrorMessage('Network connection error. Please try again.');
       setIsSubmitting(false);

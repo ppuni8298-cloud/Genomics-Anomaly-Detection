@@ -136,7 +136,7 @@ export default function DashboardSidebar({ user, isOpen = false, onClose }: Side
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#050816]/95 backdrop-blur-xl border-r border-[#28D7FF]/15 text-[#F8FAFC] select-none">
+    <div className="flex flex-col h-full bg-[#050816]/95 border-r border-[#28D7FF]/15 text-[#F8FAFC] select-none">
 
       {/* Brand Header */}
       <div className="p-5 flex items-center justify-between border-b border-white/5">
