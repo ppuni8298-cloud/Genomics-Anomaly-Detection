@@ -125,7 +125,15 @@ export function clearSessionCookie(response: NextResponse) {
  * Validates the current session from incoming request cookies
  */
 export async function getSession(): Promise<{
-  user: { id: string; email: string; name: string; role: string; organization: string };
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    organization: string;
+    phone?: string | null;
+    avatarUrl?: string | null;
+  };
   sessionId: string;
 } | null> {
   const cookieStore = await cookies();
@@ -152,6 +160,8 @@ export async function getSession(): Promise<{
       name: dbSession.user.name,
       role: dbSession.user.role,
       organization: dbSession.user.organization,
+      phone: dbSession.user.phone,
+      avatarUrl: dbSession.user.avatarUrl,
     },
     sessionId: dbSession.id,
   };

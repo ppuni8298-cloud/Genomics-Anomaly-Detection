@@ -1,19 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   User,
   Shield,
-  Key,
   LogOut,
   Sliders,
   CheckCircle2,
-  Lock,
-  Database,
-  Cpu,
-  Info,
   Sun,
   Moon,
+  Camera,
+  Trash2,
+  Save,
+  AlertCircle,
+  Lock,
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -22,21 +23,106 @@ interface SettingsContentProps {
     id: string;
     name: string;
     email: string;
+    role?: string;
+    organization?: string;
+    phone?: string | null;
+    avatarUrl?: string | null;
   };
   sessionId: string;
 }
 
 export default function SettingsContent({ user, sessionId }: SettingsContentProps) {
+  const router = useRouter();
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' ? localStorage.getItem('genome_reduced_motion') === 'true' : false
   );
   const { theme, setTheme } = useTheme();
+
+  const [name, setName] = useState(user.name || '');
+  const [email, setEmail] = useState(user.email || '');
+  const [phone, setPhone] = useState(user.phone || '');
+  const [organization, setOrganization] = useState(user.organization || 'GenomeAI Research Lab');
+  const [avatarUrl, setAvatarUrl] = useState<string>(user.avatarUrl || '');
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const toggleReducedMotion = () => {
     const nextVal = !reducedMotion;
     setReducedMotion(nextVal);
     if (typeof window !== 'undefined') {
       localStorage.setItem('genome_reduced_motion', String(nextVal));
+    }
+  };
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 256;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setAvatarUrl(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      if (typeof reader.result === 'string') {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaveMessage(null);
+
+    if (newPassword && newPassword !== confirmPassword) {
+      setSaveMessage({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email: email.trim() || undefined,
+          phone: phone.trim(),
+          organization: organization.trim() || undefined,
+          avatarUrl: avatarUrl || null,
+          currentPassword: currentPassword || undefined,
+          newPassword: newPassword || undefined,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setSaveMessage({ type: 'error', text: data?.error || 'Failed to save profile.' });
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setSaveMessage({ type: 'success', text: 'Profile and security settings updated successfully.' });
+      router.refresh();
+    } catch {
+      setSaveMessage({ type: 'error', text: 'Network error while saving profile.' });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -51,113 +137,189 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
     }
   };
 
+  const isAdmin = user.role === 'admin';
+
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
-
       {/* Page Title */}
       <div className="space-y-1">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Analyst Account Settings
+          {isAdmin ? 'Administrator Account Settings' : 'Researcher Account Settings'}
         </h1>
         <p className="text-xs sm:text-sm text-[#A7B1C8]">
-          Manage your researcher profile, session tokens, and local console preferences.
+          Update your name, profile picture, password, optional email &amp; phone number, and workspace preferences.
         </p>
       </div>
 
-      {/* Account Details Panel */}
-      <div className="rounded-3xl glass-panel p-6 sm:p-8 border border-[#28D7FF]/20 space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-white/5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#28D7FF]/20 to-[#8B5CF6]/30 flex items-center justify-center text-[#28D7FF] font-bold text-sm uppercase border border-[#28D7FF]/30">
-              {user.name ? user.name.slice(0, 2) : <User className="w-5 h-5" />}
+      {/* Editable Profile & Password Form */}
+      <form
+        onSubmit={handleSaveProfile}
+        className="rounded-3xl glass-panel p-6 sm:p-8 border border-[#28D7FF]/20 space-y-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/5">
+          <div className="flex items-center gap-4">
+            <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-tr from-[#28D7FF]/20 to-[#8B5CF6]/30 flex items-center justify-center text-[#28D7FF] font-bold text-lg uppercase border border-[#28D7FF]/30 shrink-0">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={name || 'Avatar'} className="w-full h-full object-cover" />
+              ) : name ? (
+                name.slice(0, 2)
+              ) : (
+                <User className="w-6 h-6" />
+              )}
             </div>
             <div>
               <h2 className="text-base font-bold text-white tracking-tight">
-                Researcher Identity
+                {isAdmin ? 'Admin Profile & Credentials' : 'Researcher Profile & Credentials'}
               </h2>
-              <span className="text-xs text-[#A7B1C8]">
-                Authenticated via Phase 2 SQLite Credentials
-              </span>
+              <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#28D7FF]/15 text-[#28D7FF] border border-[#28D7FF]/30 hover:bg-[#28D7FF]/25 cursor-pointer transition-colors">
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Upload Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    className="hidden"
+                  />
+                </label>
+                {avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setAvatarUrl('')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30">
-            Active Session
+
+          <span
+            className={`px-3 py-1 rounded-full text-[11px] font-mono uppercase ${
+              isAdmin
+                ? 'text-[#C084FC] bg-[#8B5CF6]/15 border border-[#8B5CF6]/30'
+                : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/30'
+            }`}
+          >
+            {isAdmin ? 'Admin Session' : 'Researcher Session'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
-
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="font-semibold text-[#A7B1C8]">Full Name</label>
-              <span className="text-[10px] font-mono text-[#A7B1C8]/60 bg-white/5 px-1.5 py-0.5 rounded">
-                Read-Only
-              </span>
-            </div>
+            <label className="font-semibold text-[#A7B1C8] block">Full Name</label>
             <input
               type="text"
-              readOnly
-              value={user.name}
-              className="w-full bg-[#050816]/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-medium cursor-not-allowed select-all"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your display name"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none focus:border-[#28D7FF]"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="font-semibold text-[#A7B1C8]">Email Address</label>
-              <span className="text-[10px] font-mono text-[#A7B1C8]/60 bg-white/5 px-1.5 py-0.5 rounded">
-                Read-Only
-              </span>
+              <span className="text-[10px] font-mono text-[#A7B1C8]/60">Optional</span>
             </div>
             <input
               type="email"
-              readOnly
-              value={user.email}
-              className="w-full bg-[#050816]/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono cursor-not-allowed select-all"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@organization.org"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-[#28D7FF]"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="font-semibold text-[#A7B1C8]">User ID Reference</label>
-              <span className="text-[10px] font-mono text-[#A7B1C8]/60 bg-white/5 px-1.5 py-0.5 rounded">
-                Database CUID
-              </span>
+              <label className="font-semibold text-[#A7B1C8]">Phone Number</label>
+              <span className="text-[10px] font-mono text-[#A7B1C8]/60">Optional</span>
             </div>
             <input
-              type="text"
-              readOnly
-              value={user.id}
-              className="w-full bg-[#050816]/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-[#28D7FF] font-mono text-[11px] cursor-not-allowed select-all"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+1 (555) 000-0000"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-[#28D7FF]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="font-semibold text-[#A7B1C8]">Workspace Role</label>
-              <span className="text-[10px] font-mono text-[#A7B1C8]/60 bg-white/5 px-1.5 py-0.5 rounded">
-                Assigned
-              </span>
-            </div>
+            <label className="font-semibold text-[#A7B1C8] block">Organization / Lab</label>
             <input
               type="text"
-              readOnly
-              value="Bioinformatics Lead / Genomic Analyst"
-              className="w-full bg-[#050816]/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-medium cursor-not-allowed"
+              value={organization}
+              onChange={(e) => setOrganization(e.target.value)}
+              placeholder="GenomeAI Research Lab"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none focus:border-[#28D7FF]"
             />
           </div>
-
         </div>
 
-        {/* Read-only notification */}
-        <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-[#A7B1C8] flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#28D7FF] shrink-0 mt-0.5" />
-          <span>
-            Identity modifications (e.g. changing name or password) will connect to dedicated backend mutation endpoints in future phases.
-          </span>
+        {/* Password Change Section */}
+        <div className="pt-4 border-t border-white/5 space-y-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-white">
+            <Lock className="w-4 h-4 text-[#28D7FF]" />
+            <span>Change Password (Optional)</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Current password (optional)"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#28D7FF]"
+            />
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (min 6 chars)"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#28D7FF]"
+            />
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm new password"
+              className="w-full bg-[#050816]/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#28D7FF]"
+            />
+          </div>
         </div>
 
-      </div>
+        {saveMessage && (
+          <div
+            className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-mono ${
+              saveMessage.type === 'success'
+                ? 'bg-emerald-500/15 border border-emerald-400/30 text-emerald-300'
+                : 'bg-rose-500/15 border border-rose-400/30 text-rose-300'
+            }`}
+          >
+            {saveMessage.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            )}
+            <span>{saveMessage.text}</span>
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#28D7FF] to-[#3B82F6] text-slate-950 font-bold text-xs hover:opacity-95 disabled:opacity-50 cursor-pointer transition-opacity"
+          >
+            <Save className="w-4 h-4" />
+            <span>{saving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
+          </button>
+        </div>
+      </form>
 
       {/* Security & Active Session Credentials */}
       <div className="rounded-3xl glass-panel p-6 sm:p-8 border border-emerald-500/20 space-y-5">
@@ -169,7 +331,6 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-
           <div className="p-4 rounded-2xl bg-[#050816]/70 border border-white/5 space-y-1">
             <span className="text-[#A7B1C8] text-[10px] uppercase block">Cookie Transport</span>
             <span className="text-white font-bold block">HTTP-Only JWT</span>
@@ -193,7 +354,6 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
               Work factor 12 salt rounds with zero plaintext storage.
             </p>
           </div>
-
         </div>
 
         {/* Terminate Session Button */}
@@ -212,7 +372,6 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
             </button>
           </form>
         </div>
-
       </div>
 
       {/* Visual & Accessibility Preferences */}
@@ -225,8 +384,6 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
         </div>
 
         <div className="space-y-4">
-
-          {/* Theme Palette */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#050816]/60 border border-white/5">
             <div>
               <span className="text-xs font-bold text-white block">Theme Palette</span>
@@ -264,7 +421,6 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
             </div>
           </div>
 
-          {/* Reduced Motion Toggle */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#050816]/60 border border-white/5">
             <div>
               <span className="text-xs font-bold text-white block">Respect Reduced Motion</span>
@@ -285,11 +441,8 @@ export default function SettingsContent({ user, sessionId }: SettingsContentProp
               {reducedMotion ? 'Reduced Motion: ON' : 'Reduced Motion: Standard'}
             </button>
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 }

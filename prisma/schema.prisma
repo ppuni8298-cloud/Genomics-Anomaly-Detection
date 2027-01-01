@@ -11,6 +11,8 @@ model User {
   id                String             @id @default(cuid())
   name              String
   email             String             @unique
+  phone             String?
+  avatarUrl         String?
   passwordHash      String
   role              String             @default("researcher")
   organization      String             @default("GenomeAI Research Lab")

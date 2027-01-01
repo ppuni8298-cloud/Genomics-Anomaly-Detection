@@ -36,6 +36,7 @@ interface SidebarProps {
     name: string;
     email: string;
     role?: string;
+    avatarUrl?: string | null;
   };
   isOpen?: boolean;
   onClose?: () => void;
@@ -290,8 +291,14 @@ export default function DashboardSidebar({ user, isOpen = false, onClose }: Side
       {/* User Profile & Logout Section */}
       <div className="p-4 border-t border-white/5 bg-[#0B1026]/40 space-y-3">
         <div className="flex items-center gap-3 px-2 py-1.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#28D7FF]/20 to-[#8B5CF6]/20 border border-[#28D7FF]/30 flex items-center justify-center text-[#28D7FF] font-bold text-xs uppercase shrink-0">
-            {user.name ? user.name.slice(0, 2) : <User className="w-4 h-4" />}
+          <div className="w-9 h-9 rounded-xl overflow-hidden bg-gradient-to-tr from-[#28D7FF]/20 to-[#8B5CF6]/20 border border-[#28D7FF]/30 flex items-center justify-center text-[#28D7FF] font-bold text-xs uppercase shrink-0">
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.name || 'Avatar'} className="w-full h-full object-cover" />
+            ) : user.name ? (
+              user.name.slice(0, 2)
+            ) : (
+              <User className="w-4 h-4" />
+            )}
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-xs font-bold text-white truncate leading-none">

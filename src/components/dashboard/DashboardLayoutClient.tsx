@@ -14,6 +14,7 @@ interface DashboardLayoutClientProps {
     name: string;
     email: string;
     role?: string;
+    avatarUrl?: string | null;
   };
   children: React.ReactNode;
 }
