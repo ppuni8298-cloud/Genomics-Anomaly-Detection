@@ -318,6 +318,15 @@ export default function HeroSection() {
                 <span>Launch Research Workspace</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('genomeai:replay-intro'))}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-full text-xs font-mono font-medium text-zinc-700 bg-white/65 backdrop-blur-md border border-black/10 hover:bg-white hover:text-zinc-950 transition-colors cursor-pointer"
+              >
+                <Dna className="w-3.5 h-3.5" />
+                <span>Replay Intro</span>
+              </button>
             </div>
 
             <AnimatePresence>

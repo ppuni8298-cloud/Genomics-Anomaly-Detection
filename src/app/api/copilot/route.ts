@@ -2,12 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { getSession, SESSION_COOKIE_NAME } from '@/lib/auth';
+import { analyzeSequence } from '@/lib/genomicsCompute';
 
-const BACKEND_URL =
-  process.env.BACKEND_INTERNAL_URL ||
-  process.env.BACKEND_URL ||
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  'http://localhost:8000';
+const BACKEND_URL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
@@ -17,26 +14,20 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => null);
   const prompt = String(body?.prompt || '').trim();
+  const currentModule = String(body?.currentModule || '/dashboard');
   if (!prompt) {
     return NextResponse.json({ error: 'Prompt is required.' }, { status: 400 });
   }
 
-  // Gather grounded workspace data from Prisma
-  const [experiments, bookmarks, auditCount] = await Promise.all([
-    prisma.experiment.findMany({
-      where: { userId: session.user.id },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-    }),
-    prisma.anomalyBookmark.findMany({
-      where: { userId: session.user.id },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-    }),
+  const [experiments, twins, sims, synthetics, bookmarks, auditCount] = await Promise.all([
+    prisma.experiment.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.digitalTwin.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.simulation.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.syntheticDataset.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.anomalyBookmark.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: 'desc' }, take: 5 }),
     prisma.auditLog.count({ where: { userId: session.user.id } }),
   ]);
 
-  // Optionally query FastAPI backend stats if running
   let backendStats: Record<string, unknown> | null = null;
   try {
     const cookieStore = await cookies();
@@ -45,146 +36,92 @@ export async function POST(req: NextRequest) {
       const res = await fetch(`${BACKEND_URL}/api/dashboard/stats`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(1500),
       });
-      if (res.ok) {
-        backendStats = await res.json();
-      }
+      if (res.ok) backendStats = await res.json();
     }
   } catch {
     backendStats = null;
   }
 
-  // Check if user pasted a DNA sequence (>= 20 ATGC chars) to analyze deterministically
   const seqCandidate = prompt.toUpperCase().replace(/[^ATGC]/g, '');
   const hasInlineSequence = seqCandidate.length >= 20 && /[ATGC]{20,}/.test(prompt.toUpperCase());
+  const seqMetrics = hasInlineSequence ? analyzeSequence(seqCandidate) : null;
 
-  const sections: string[] = [];
-  sections.push(
-    `**Grounded Workspace Summary for ${session.user.name}** (${session.user.email}):`
+  const lower = prompt.toLowerCase();
+  const actions: Array<{ label: string; href: string }> = [];
+
+  if (lower.includes('twin') || lower.includes('simulat')) {
+    actions.push({ label: 'Open Genome Digital Twin', href: '/dashboard/digital-twin' });
+  }
+  if (lower.includes('graph') || lower.includes('connect') || lower.includes('3d')) {
+    actions.push({ label: 'Open 3D Knowledge Graph', href: '/dashboard/knowledge-graph' });
+  }
+  if (lower.includes('model') || lower.includes('compare') || lower.includes('isolation')) {
+    actions.push({ label: 'Open AI Model Lab', href: '/dashboard/ai-lab' });
+  }
+  if (lower.includes('synthetic')) {
+    actions.push({ label: 'Open Synthetic Genome Lab', href: '/dashboard/synthetic' });
+  }
+  if (lower.includes('upload') || lower.includes('dataset') || lower.includes('fasta')) {
+    actions.push({ label: 'Upload FASTA / CSV Dataset', href: '/dashboard/new-analysis' });
+  }
+  if (session.user.role === 'admin' && (lower.includes('admin') || lower.includes('user') || lower.includes('audit'))) {
+    actions.push({ label: 'Open Enterprise Admin Console', href: '/dashboard/admin' });
+  }
+  if (actions.length === 0) {
+    actions.push({ label: 'Open 3D Knowledge Graph', href: '/dashboard/knowledge-graph' });
+    actions.push({ label: 'Open AI Model Lab', href: '/dashboard/ai-lab' });
+  }
+
+  const lines: string[] = [];
+  lines.push(`**Context-Aware Research Assistant** · User: **${session.user.name}** (\`${session.user.role}\`) · Module: \`${currentModule}\``);
+
+  if (seqMetrics) {
+    lines.push(
+      `\n**Inline Sequence Analysis (${seqMetrics.length} bp)**:\n` +
+        `- **GC Content**: ${seqMetrics.gcPercent}% (AT: ${seqMetrics.atPercent}%) · **GC Skew**: ${seqMetrics.gcSkew}\n` +
+        `- **Melting Temp ($T_m$)**: ${seqMetrics.tmCelsius}°C · **CpG Ratio**: ${seqMetrics.cpgRatio} · **Entropy**: ${seqMetrics.entropyBits} bits\n` +
+        `- **Outlier Score**: ${seqMetrics.anomalyScore} (**${seqMetrics.isFlagged ? 'Flagged for review' : 'Normal baseline'}**)`
+    );
+  }
+
+  if (lower.includes('upload') || lower.includes('how') || lower.includes('guide')) {
+    lines.push(
+      `\n**How to Analyze a Dataset in GenomeAI**:\n` +
+        `1. Open **New Analysis** (\`/dashboard/new-analysis\`) and drop a \`.fasta\`, \`.fa\`, or \`.csv\` file.\n` +
+        `2. Configure window size (100–10,000 bp), stride, and k-mer length.\n` +
+        `3. Or test models immediately in **AI Model Lab** (\`/dashboard/ai-lab\`) and explore connections in **3D Knowledge Graph** (\`/dashboard/knowledge-graph\`).`
+    );
+  }
+
+  lines.push(
+    `\n**Authorized Workspace Records**:\n` +
+      `- **Digital Twins**: ${twins.length} · **Simulations**: ${sims.length} · **Synthetic Cohorts**: ${synthetics.length}\n` +
+      `- **Saved Experiments**: ${experiments.length} · **Bookmarked Anomalies**: ${bookmarks.length} · **Audit Events**: ${auditCount}\n` +
+      `- **PySpark / FastAPI Backend**: ${backendStats ? `Online (${backendStats.total_datasets ?? 0} datasets, ${backendStats.total_anomalies ?? 0} anomalies)` : 'Offline (start `uvicorn app.main:app --port 8000` for cluster jobs)'}`
   );
-
-  if (backendStats) {
-    sections.push(
-      `- **Compute Engine**: Connected to FastAPI/PySpark backend.\n` +
-        `- **Datasets**: ${backendStats.total_datasets ?? 0} · **Analyses**: ${backendStats.total_analyses ?? 0} · **Flagged Anomalies**: ${backendStats.total_anomalies ?? 0}`
-    );
-  } else {
-    sections.push(
-      `- **Compute Engine**: FastAPI/PySpark backend is currently offline (start \`uvicorn app.main:app --port 8000\` to enable cluster execution).`
-    );
-  }
-
-  if (hasInlineSequence) {
-    const len = seqCandidate.length;
-    const g = (seqCandidate.match(/G/g) || []).length;
-    const c = (seqCandidate.match(/C/g) || []).length;
-    const a = (seqCandidate.match(/A/g) || []).length;
-    const t = (seqCandidate.match(/T/g) || []).length;
-    const gcPct = ((g + c) / len) * 100;
-    const gcSkew = g + c > 0 ? (g - c) / (g + c) : 0;
-    sections.push(
-      `\n**Inline Sequence Analysis (${len} bp)**:\n` +
-        `- **GC Content**: ${gcPct.toFixed(1)}% (A=${a}, T=${t}, G=${g}, C=${c})\n` +
-        `- **GC Skew**: ${gcSkew.toFixed(3)}\n` +
-        `- **Statistical Note**: ${
-          gcPct > 68 || gcPct < 32
-            ? 'Elevated compositional deviation relative to a balanced 50% GC baseline; suitable for Isolation Forest / LOF window scoring.'
-            : 'Compositional GC profile falls within typical balanced genomic ranges.'
-        }`
-    );
-  }
 
   if (experiments.length > 0) {
-    const expLines = experiments
-      .map((e) => `  - \`${e.name}\` (${e.modelType} on *${e.datasetName}*, status: ${e.status})`)
-      .join('\n');
-    sections.push(`\n**Recent Recorded Experiments (${experiments.length})**:\n${expLines}`);
-  } else {
-    sections.push(
-      `\n**Recorded Experiments**: None saved yet. Run a model comparison in **AI Model Lab** (\`/dashboard/ai-lab\`) to persist reproducible experiment metrics.`
+    lines.push(
+      `\n**Latest Experiments**:\n` +
+        experiments.slice(0, 3).map((e) => `- \`${e.name}\` (${e.modelType} on *${e.datasetName}*)`).join('\n')
     );
   }
 
-  if (bookmarks.length > 0) {
-    sections.push(
-      `\n**Bookmarked Anomalies (${bookmarks.length})**: ${bookmarks.map((b) => `\`${b.sequenceId}\` (${b.severity})`).join(', ')}`
-    );
-  }
-
-  sections.push(
-    `\n**Audit Trail**: ${auditCount} recorded security/workspace events.\n\n` +
-      `> *Scientific Disclaimer: Statistical anomaly scores reflect unsupervised outlier isolation depth under the configured model parameters and do not constitute confirmed biological mutations or clinical diagnoses.*`
+  lines.push(
+    `\n> *Grounded Retrieval Mode (no external LLM key required). Statistical anomaly scores are exploratory research metrics and do not constitute clinical diagnoses.*`
   );
 
-  const fallbackReply = sections.join('\n');
-  let reply = fallbackReply;
-  let aiProvider: 'gemini' | 'deterministic' = 'deterministic';
-
-  const geminiApiKey = process.env.GEMINI_API_KEY;
-  if (geminiApiKey) {
-    const geminiModel = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
-    try {
-      const geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': geminiApiKey,
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [
-                {
-                  text:
-                    'You are GenomeAI Copilot, a concise bioinformatics assistant inside a genomics anomaly detection platform. ' +
-                    'Ground every answer strictly in the provided workspace context and never invent dataset counts, metrics, or clinical diagnoses. ' +
-                    'End with a brief statistical disclaimer noting that anomaly scores are unsupervised computational outliers, not confirmed mutations or diagnoses.',
-                },
-              ],
-            },
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  {
-                    text: `Workspace Context:\n${fallbackReply}\n\nUser Question:\n${prompt}`,
-                  },
-                ],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.3,
-              maxOutputTokens: 1024,
-            },
-          }),
-          signal: AbortSignal.timeout(15000),
-        }
-      );
-
-      if (geminiRes.ok) {
-        const geminiData = await geminiRes.json();
-        const candidateText = geminiData?.candidates?.[0]?.content?.parts
-          ?.map((p: { text?: string }) => p?.text || '')
-          .join('')
-          .trim();
-        if (candidateText) {
-          reply = candidateText;
-          aiProvider = 'gemini';
-        }
-      }
-    } catch {
-      // Gracefully fall back to deterministic grounded workspace summary
-    }
-  }
-
   return NextResponse.json({
-    reply,
-    provider: aiProvider,
+    reply: lines.join('\n'),
+    actions,
     grounded: {
       backendOnline: Boolean(backendStats),
       experimentCount: experiments.length,
+      twinCount: twins.length,
+      simCount: sims.length,
+      syntheticCount: synthetics.length,
       bookmarkCount: bookmarks.length,
       auditCount,
     },

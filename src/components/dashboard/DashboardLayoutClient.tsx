@@ -5,6 +5,7 @@ import DashboardSidebar from './DashboardSidebar';
 import DashboardHeader from './DashboardHeader';
 import AnalysisProgressBar from './AnalysisProgressBar';
 import QuickCommandPalette from '@/components/ui/QuickCommandPalette';
+import { ResearchChatbot } from '@/components/ui/ResearchChatbot';
 import { AnalysisProvider } from '@/context/AnalysisContext';
 
 interface DashboardLayoutClientProps {
@@ -50,6 +51,7 @@ export default function DashboardLayoutClient({ user, children }: DashboardLayou
           </footer>
         </div>
         <QuickCommandPalette userRole={user.role || 'researcher'} />
+        <ResearchChatbot />
       </div>
     </AnalysisProvider>
   );
