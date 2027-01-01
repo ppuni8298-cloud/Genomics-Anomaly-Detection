@@ -5,7 +5,7 @@
 - **Live Production URL**: https://genomeai-genomics.vercel.app
 - **Repositories**:
   - https://github.com/ppuni8298-cloud/Genomics-Anomaly-Detection
-  - https://github.com/premkumar2707/genomeai-genomics-platform
+  
 
 ---
 
