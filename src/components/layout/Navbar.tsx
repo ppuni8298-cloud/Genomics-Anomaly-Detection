@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Menu, X, ArrowRight, Sparkles, Shield } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { DnaLoader } from '@/components/ui/DnaLoader';
 
 export default function Navbar() {
   const router = useRouter();
@@ -186,6 +187,16 @@ export default function Navbar() {
           </div>
         )}
       </div>
+
+      {demoLoading && (
+        <div className="fixed inset-0 z-[70] bg-white/85 backdrop-blur-xl flex items-center justify-center px-4">
+          <DnaLoader
+            light
+            label={demoLoading === 'admin' ? 'Launching Admin Governance Console...' : 'Launching Researcher Workspace...'}
+            sublabel="Authenticating Encrypted Session & Loading Labs"
+          />
+        </div>
+      )}
     </header>
   );
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DnaLoader } from '@/components/ui/DnaLoader';
 import {
   ArrowRight,
   Activity,
@@ -325,20 +326,13 @@ export default function HeroSection() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[70] bg-white/85 backdrop-blur-xl flex flex-col items-center justify-center gap-4"
+                  className="fixed inset-0 z-[70] bg-white/85 backdrop-blur-xl flex items-center justify-center px-4"
                 >
-                  <div className="flex items-center gap-1.5 h-12">
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <motion.span
-                        key={i}
-                        className="w-2 rounded-full bg-black"
-                        animate={{ height: ['12px', '42px', '12px'], opacity: [0.35, 1, 0.35] }}
-                        transition={{ duration: 0.75, repeat: Infinity, delay: i * 0.08 }}
-                      />
-                    ))}
-                  </div>
-                  <p className="font-editorial text-2xl text-zinc-950">Initializing GenomeAI Workspace...</p>
-                  <span className="text-xs font-mono text-zinc-500">Connecting PySpark &amp; Molecular Console</span>
+                  <DnaLoader
+                    light
+                    label="Initializing GenomeAI Workspace..."
+                    sublabel="Connecting PySpark & 3D Molecular Console"
+                  />
                 </motion.div>
               )}
             </AnimatePresence>

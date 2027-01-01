@@ -5,20 +5,76 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Dna, UploadCloud } from 'lucide-react';
 
-export function DnaLoader({ label = 'Analyzing genomic windows...' }: { label?: string }) {
+export function DnaLoader({
+  label = 'Initializing GenomeAI Molecular Workspace...',
+  sublabel = 'Calibrating 27-D Feature Vectors & 3D Helix',
+  light = false,
+}: {
+  label?: string;
+  sublabel?: string;
+  light?: boolean;
+}) {
+  const rungs = [0, 1, 2, 3, 4, 5, 6, 7];
+
   return (
-    <div className="flex flex-col items-center justify-center py-12 gap-4" role="status" aria-live="polite">
-      <div className="flex items-center gap-1.5 h-10">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <motion.span
-            key={i}
-            className="w-2 rounded-full bg-gradient-to-t from-[#28D7FF] to-[#8B5CF6]"
-            animate={{ height: ['12px', '36px', '12px'], opacity: [0.45, 1, 0.45] }}
-            transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.12, ease: 'easeInOut' }}
-          />
-        ))}
+    <div
+      className="flex flex-col items-center justify-center py-10 gap-5 select-none"
+      role="status"
+      aria-live="polite"
+    >
+      {/* Orbital Double-Helix Pulse Ring */}
+      <div className="relative w-28 h-28 flex items-center justify-center">
+        <motion.div
+          className="absolute inset-0 rounded-full border border-[#28D7FF]/35"
+          animate={{ rotate: 360, scale: [1, 1.05, 1] }}
+          transition={{
+            rotate: { duration: 7, repeat: Infinity, ease: 'linear' },
+            scale: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
+          }}
+        />
+        <motion.div
+          className="absolute inset-2 rounded-full border border-dashed border-[#8B5CF6]/45"
+          animate={{ rotate: -360 }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+        />
+
+        {/* Animated Helix Base-Pair Bars */}
+        <div className="flex items-center gap-1.5 h-12 z-10">
+          {rungs.map((i) => (
+            <motion.span
+              key={i}
+              className="w-1.5 rounded-full bg-gradient-to-t from-[#28D7FF] via-[#38BDF8] to-[#8B5CF6]"
+              animate={{
+                height: ['10px', '38px', '10px'],
+                opacity: [0.4, 1, 0.4],
+              }}
+              transition={{
+                duration: 1.05,
+                repeat: Infinity,
+                delay: i * 0.1,
+                ease: 'easeInOut',
+              }}
+            />
+          ))}
+        </div>
       </div>
-      <span className="text-xs font-mono text-[#A7B1C8]">{label}</span>
+
+      {/* Labels & Shimmering Calibration Bar */}
+      <div className="text-center space-y-2 max-w-xs">
+        <p className={`font-editorial text-2xl tracking-tight ${light ? 'text-zinc-950' : 'text-[#F8FAFC]'}`}>
+          {label}
+        </p>
+        <p className={`text-[11px] font-mono ${light ? 'text-zinc-500' : 'text-[#A7B1C8]'}`}>
+          {sublabel}
+        </p>
+        <div className={`w-48 h-1 mx-auto rounded-full overflow-hidden ${light ? 'bg-black/10' : 'bg-white/10'}`}>
+          <motion.div
+            className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#28D7FF] to-[#8B5CF6]"
+            animate={{ x: ['-100%', '200%'] }}
+            transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
