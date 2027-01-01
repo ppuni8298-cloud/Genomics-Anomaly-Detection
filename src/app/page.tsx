@@ -8,10 +8,12 @@ import FeaturesSection from '@/components/sections/FeaturesSection';
 import HowItWorksSection from '@/components/sections/HowItWorksSection';
 import TechStackSection from '@/components/sections/TechStackSection';
 import ScrollProgressBar from '@/components/ui/ScrollProgressBar';
+import CinematicIntro from '@/components/3d/CinematicIntro';
 
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-zinc-950 font-ui">
+      <CinematicIntro />
       <ScrollProgressBar />
       {/* Top Sticky Navigation */}
       <Navbar />

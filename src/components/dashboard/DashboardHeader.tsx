@@ -51,6 +51,31 @@ const ROUTE_INFO: Record<string, { title: string; description: string; breadcrum
     description: 'Zoom and pan across chromosome coordinates, GC-content tracks, and anomaly markers.',
     breadcrumb: 'Chromosome',
   },
+  '/dashboard/digital-twin': {
+    title: 'Genome Digital Twin & Simulator',
+    description: 'Versioned digital twins and isolated What-If nucleotide simulations.',
+    breadcrumb: 'Digital Twin',
+  },
+  '/dashboard/agents': {
+    title: 'Autonomous AI Research Agents',
+    description: 'Multi-agent orchestration for sequence validation, scoring, and grounded reporting.',
+    breadcrumb: 'AI Agents',
+  },
+  '/dashboard/synthetic': {
+    title: 'Synthetic Genome Laboratory',
+    description: 'Generate and validate labelled synthetic DNA cohorts for benchmarking.',
+    breadcrumb: 'Synthetic Lab',
+  },
+  '/dashboard/knowledge-graph': {
+    title: 'Genome Knowledge Graph',
+    description: 'Interactive provenance graph across twins, simulations, experiments, and anomalies.',
+    breadcrumb: 'Knowledge Graph',
+  },
+  '/dashboard/workflow-builder': {
+    title: 'Autonomous Workflow Builder',
+    description: 'Compose and execute multi-stage genomics pipelines.',
+    breadcrumb: 'Workflows',
+  },
   '/dashboard/ai-lab': {
     title: 'AI Anomaly Detection Laboratory',
     description: 'Compare Isolation Forest, LOF, One-Class SVM, DBSCAN, and Ensemble models.',

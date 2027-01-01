@@ -21,6 +21,9 @@ import {
   FlaskConical,
   Shield,
   Compass,
+  GitBranch,
+  Share2,
+  Workflow,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
@@ -65,9 +68,34 @@ const NAV_ITEMS = [
     icon: Compass,
   },
   {
+    name: 'Genome Digital Twin',
+    href: '/dashboard/digital-twin',
+    icon: GitBranch,
+  },
+  {
     name: 'AI Model Lab',
     href: '/dashboard/ai-lab',
     icon: BrainCircuit,
+  },
+  {
+    name: 'AI Research Agents',
+    href: '/dashboard/agents',
+    icon: Bot,
+  },
+  {
+    name: 'Synthetic Genome Lab',
+    href: '/dashboard/synthetic',
+    icon: FlaskConical,
+  },
+  {
+    name: 'Knowledge Graph',
+    href: '/dashboard/knowledge-graph',
+    icon: Share2,
+  },
+  {
+    name: 'Workflow Builder',
+    href: '/dashboard/workflow-builder',
+    icon: Workflow,
   },
   {
     name: 'AI Copilot',

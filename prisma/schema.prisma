@@ -8,18 +8,24 @@ generator client {
 }
 
 model User {
-  id           String            @id @default(cuid())
-  name         String
-  email        String            @unique
-  passwordHash String
-  role         String            @default("researcher")
-  organization String            @default("GenomeAI Research Lab")
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
-  sessions     Session[]
-  experiments  Experiment[]
-  bookmarks    AnomalyBookmark[]
-  auditLogs    AuditLog[]
+  id                String             @id @default(cuid())
+  name              String
+  email             String             @unique
+  passwordHash      String
+  role              String             @default("researcher")
+  organization      String             @default("GenomeAI Research Lab")
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  sessions          Session[]
+  experiments       Experiment[]
+  bookmarks         AnomalyBookmark[]
+  auditLogs         AuditLog[]
+  digitalTwins      DigitalTwin[]
+  simulations       Simulation[]
+  workflowRuns      WorkflowRun[]
+  syntheticDatasets SyntheticDataset[]
+  agentRuns         AgentRun[]
 
   @@index([email])
 }
@@ -42,7 +48,7 @@ model Experiment {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name           String
   datasetName    String
-  modelType      String   // isolation_forest | lof | one_class_svm | dbscan | ensemble
+  modelType      String
   parametersJson String
   metricsJson    String
   status         String   @default("completed")
@@ -76,6 +82,85 @@ model AuditLog {
   resource     String
   metadataJson String?
   ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model DigitalTwin {
+  id           String       @id @default(cuid())
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  datasetName  String
+  version      Int          @default(1)
+  sequence     String
+  regionsJson  String
+  metricsJson  String
+  createdAt    DateTime     @default(now())
+  simulations  Simulation[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Simulation {
+  id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  twinId           String?
+  twin             DigitalTwin? @relation(fields: [twinId], references: [id], onDelete: SetNull)
+  name             String
+  originalSequence String
+  mutatedSequence  String
+  mutationsJson    String
+  deltaMetricsJson String
+  createdAt        DateTime     @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model WorkflowRun {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  nodesJson  String
+  status     String   @default("completed")
+  logsJson   String
+  resultJson String
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SyntheticDataset {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  strategy       String
+  lengthBp       Int
+  gcTarget       Int
+  sequence       String
+  validationJson String
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model AgentRun {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  objective    String
+  subtasksJson String
+  summary      String
+  status       String   @default("completed")
   createdAt    DateTime @default(now())
 
   @@index([userId])
