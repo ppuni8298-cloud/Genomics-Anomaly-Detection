@@ -162,6 +162,7 @@ export default function DashboardSidebar({ user, isOpen = false, onClose }: Side
             '/dashboard/new-analysis': t('side.newAnalysis', 'New Analysis'),
             '/dashboard/history': t('side.history', 'Analysis History'),
             '/dashboard/anomalies': t('side.anomalies', 'Anomaly Explorer'),
+            '/dashboard/chromosome': t('side.chromosome', 'Chromosome Explorer'),
             '/dashboard/ai-lab': t('side.aiLab', 'AI Model Lab'),
             '/dashboard/copilot': t('side.copilot', 'AI Copilot'),
             '/dashboard/experiments': t('side.experiments', 'Experiments & Audit'),

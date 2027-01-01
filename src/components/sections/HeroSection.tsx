@@ -146,7 +146,34 @@ export default function HeroSection() {
     }
     const startCodons = (clean.match(/ATG/g) || []).length;
 
-    return { len: clean.length, a, t, g, c, gc, tm, cpgRatio, revComp, mrna, score, isAnomaly, codons, startCodons };
+    // Shannon Entropy (0..2.00 bits) & Restriction Enzyme / Motif Scanner
+    let entropy = 0;
+    for (const count of [a, t, g, c]) {
+      if (count > 0) {
+        const p = count / len;
+        entropy -= p * Math.log2(p);
+      }
+    }
+    const entropyBits = Number(entropy.toFixed(2));
+    const motifDefs = [
+      { name: 'EcoRI', seq: 'GAATTC' },
+      { name: 'BamHI', seq: 'GGATCC' },
+      { name: 'HindIII', seq: 'AAGCTT' },
+      { name: 'NotI', seq: 'GCGGCCGC' },
+      { name: 'CpG Island', seq: 'CGCG' },
+      { name: 'TATA Box', seq: 'TATAAA' },
+    ];
+    const motifs: Array<{ name: string; pos: number }> = [];
+    for (const m of motifDefs) {
+      const idx = clean.indexOf(m.seq);
+      if (idx !== -1) motifs.push({ name: m.name, pos: idx + 1 });
+    }
+
+    return {
+      len: clean.length,
+      a, t, g, c, gc, tm, cpgRatio, revComp, mrna, score, isAnomaly,
+      codons, startCodons, entropyBits, motifs,
+    };
   })();
 
   const handleFastaUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -563,6 +590,33 @@ export default function HeroSection() {
                     <strong>{c.aa}</strong>
                   </motion.span>
                 ))}
+              </div>
+
+              {/* Shannon Entropy & Restriction Motif Scanner */}
+              <div className="pt-2 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <div className="flex items-center gap-2">
+                  <span className="text-zinc-500">Shannon Entropy:</span>
+                  <strong className="text-zinc-950">{metrics.entropyBits} / 2.00 bits</strong>
+                  <div className="w-20 h-1.5 rounded-full bg-black/[0.08] overflow-hidden">
+                    <motion.div
+                      className="h-full bg-black"
+                      animate={{ width: `${(metrics.entropyBits / 2) * 100}%` }}
+                      transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-zinc-500">Motifs:</span>
+                  {metrics.motifs.length > 0 ? (
+                    metrics.motifs.map((m) => (
+                      <span key={m.name} className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900">
+                        {m.name} @ {m.pos}bp
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-zinc-500">No restriction sites detected</span>
+                  )}
+                </div>
               </div>
             </div>
           )}
